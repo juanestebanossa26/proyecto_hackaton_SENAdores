@@ -1,0 +1,39 @@
+:root {
+  --rvc-verde: #2F6B4F;
+  --rvc-verde-oscuro: #1E4A36;
+  --rvc-terracota: #C8623A;
+  --rvc-terracota-hover: #B0522E;
+  --rvc-mostaza: #E3A83C;
+  --rvc-crema: #FBF5EA;
+  --rvc-crema-suave: #FAF6EE;
+  --rvc-texto: #2B2B2B;
+  --rvc-texto-suave: #555555;
+  --rvc-borde: rgba(30, 74, 54, 0.12);
+  --rvc-sombra: 0 10px 30px rgba(30, 74, 54, 0.06);
+  --rvc-radio-card: 1.15rem;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--rvc-crema);
+  color: var(--rvc-texto);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+.rvc-brand {
+  font-family: 'Fraunces', Georgia, serif;
+  letter-spacing: -0.01em;
+}
+
+section[id] {
+  scroll-margin-top: 76px;
+}

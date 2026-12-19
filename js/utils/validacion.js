@@ -1,0 +1,197 @@
+(function (global) {
+  'use strict';
+
+  const RVC = (global.RVC = global.RVC || {});
+
+  function sanitizarTexto(valor, maxLen) {
+    const limpio = String(valor || '')
+      .replace(/[\u0000-\u001F\u007F]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return typeof maxLen === 'number' && maxLen > 0 ? limpio.slice(0, maxLen) : limpio;
+  }
+
+  function generarCoordenadasMunicipio(municipioId) {
+    const cfg =
+      RVC.config && typeof RVC.config.obtenerMunicipioConfig === 'function'
+        ? RVC.config.obtenerMunicipioConfig(municipioId)
+        : (RVC.config && RVC.config.CARTAGO_CENTRO) || {
+            lat: 4.7464,
+            lng: -75.9117,
+            radio: 0.008
+          };
+    const radio = typeof cfg.radio === 'number' ? cfg.radio : 0.008;
+    const desplazamientoLat = (Math.random() * 2 - 1) * radio;
+    const desplazamientoLng = (Math.random() * 2 - 1) * radio;
+
+    return {
+      lat: Number((cfg.lat + desplazamientoLat).toFixed(6)),
+      lng: Number((cfg.lng + desplazamientoLng).toFixed(6))
+    };
+  }
+
+  function generarCoordenadasCartago() {
+    return generarCoordenadasMunicipio('Cartago');
+  }
+
+  function generarIdNegocio() {
+    if (global.crypto && typeof global.crypto.randomUUID === 'function') {
+      return 'neg-' + global.crypto.randomUUID();
+    }
+    return 'neg-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+  }
+
+  function validarFormularioNegocio(campos) {
+    const limites = (RVC.config && RVC.config.LIMITES) || {
+      nombreMax: 80,
+      barrioMax: 60,
+      horarioMax: 80,
+      precioMin: 1,
+      precioMax: 50000000,
+      duracionMin: 5,
+      duracionMax: 720,
+      whatsappMinDigitos: 7,
+      whatsappMaxDigitos: 15
+    };
+    const categoriasValidas = (RVC.config && RVC.config.CATEGORIAS_VALIDAS) || [
+      'Bordados y Artesanía',
+      'Café y Gastronomía',
+      'Historia y Cultura'
+    ];
+    const normalizarWhatsapp =
+      RVC.dom && typeof RVC.dom.normalizarWhatsapp === 'function'
+        ? RVC.dom.normalizarWhatsapp
+        : function (v) {
+            return String(v || '').replace(/\D/g, '');
+          };
+
+    const errores = [];
+    const camposInvalidos = [];
+
+    const nombre = sanitizarTexto(campos.nombre && campos.nombre.value, limites.nombreMax);
+    const categoria = sanitizarTexto(campos.categoria && campos.categoria.value, 60);
+    const municipioRaw = campos.municipio ? sanitizarTexto(campos.municipio.value, 40) : 'Cartago';
+    const municipioCfg =
+      RVC.config && typeof RVC.config.obtenerMunicipioConfig === 'function'
+        ? RVC.config.obtenerMunicipioConfig(municipioRaw)
+        : { id: 'Cartago', nombre: 'Cartago' };
+    const barrio = sanitizarTexto(campos.barrio && campos.barrio.value, limites.barrioMax);
+    const precioRaw = String((campos.precio && campos.precio.value) || '').trim();
+    const duracionRaw = String((campos.duracion && campos.duracion.value) || '').trim();
+    const horario = sanitizarTexto(campos.horario && campos.horario.value, limites.horarioMax);
+    const whatsappRaw = String((campos.whatsapp && campos.whatsapp.value) || '').trim();
+    const whatsapp = normalizarWhatsapp(whatsappRaw);
+
+    if (!nombre) {
+      errores.push('Ingresa el nombre del negocio.');
+      camposInvalidos.push(campos.nombre);
+    }
+
+    if (!categoria || categoriasValidas.indexOf(categoria) === -1) {
+      errores.push('Selecciona una categoría válida.');
+      camposInvalidos.push(campos.categoria);
+    }
+
+    if (!barrio) {
+      errores.push('Ingresa el barrio donde está ubicado.');
+      camposInvalidos.push(campos.barrio);
+    }
+
+    const precio = Number(precioRaw);
+    if (!precioRaw || !Number.isFinite(precio) || precio < limites.precioMin || precio > limites.precioMax) {
+      errores.push('Ingresa un precio válido en COP (mayor a 0).');
+      camposInvalidos.push(campos.precio);
+    }
+
+    const duracion = Number(duracionRaw);
+    if (
+      !duracionRaw ||
+      !Number.isFinite(duracion) ||
+      duracion < limites.duracionMin ||
+      duracion > limites.duracionMax
+    ) {
+      errores.push(
+        'Ingresa una duración de visita válida (entre ' +
+          limites.duracionMin +
+          ' y ' +
+          limites.duracionMax +
+          ' minutos).'
+      );
+      camposInvalidos.push(campos.duracion);
+    }
+
+    if (!horario) {
+      errores.push('Ingresa el horario de atención.');
+      camposInvalidos.push(campos.horario);
+    }
+
+    if (
+      !whatsappRaw ||
+      whatsapp.length < limites.whatsappMinDigitos ||
+      whatsapp.length > limites.whatsappMaxDigitos
+    ) {
+      errores.push('Ingresa un número de WhatsApp válido (solo dígitos, ej: 573001234567).');
+      camposInvalidos.push(campos.whatsapp);
+    }
+
+    if (errores.length > 0) {
+      return {
+        valido: false,
+        errores: errores,
+        camposInvalidos: camposInvalidos.filter(Boolean)
+      };
+    }
+
+    const coords = generarCoordenadasMunicipio(municipioCfg.id);
+
+    return {
+      valido: true,
+      errores: [],
+      camposInvalidos: [],
+      negocio: {
+        id: generarIdNegocio(),
+        municipio: municipioCfg.id,
+        nombre: nombre,
+        categoria: categoria,
+        barrio: barrio,
+        precio: Math.round(precio),
+        duracion: Math.round(duracion),
+        horario: horario,
+        whatsapp: whatsapp,
+        lat: coords.lat,
+        lng: coords.lng,
+        esPropio: true,
+        creadoEn: new Date().toISOString()
+      }
+    };
+  }
+
+  function marcarCamposInvalidos(todosLosCampos, invalidos) {
+    const listaInvalidos = invalidos || [];
+    Object.keys(todosLosCampos).forEach(function (clave) {
+      const input = todosLosCampos[clave];
+      if (!input) return;
+      const esInvalido = listaInvalidos.indexOf(input) !== -1;
+      input.classList.toggle('is-invalid', esInvalido);
+      if (esInvalido) {
+        input.setAttribute('aria-invalid', 'true');
+      } else {
+        input.removeAttribute('aria-invalid');
+      }
+    });
+  }
+
+  function limpiarErroresFormulario(todosLosCampos) {
+    marcarCamposInvalidos(todosLosCampos, []);
+  }
+
+  RVC.validacion = Object.freeze({
+    sanitizarTexto: sanitizarTexto,
+    generarCoordenadasMunicipio: generarCoordenadasMunicipio,
+    generarCoordenadasCartago: generarCoordenadasCartago,
+    generarIdNegocio: generarIdNegocio,
+    validarFormularioNegocio: validarFormularioNegocio,
+    marcarCamposInvalidos: marcarCamposInvalidos,
+    limpiarErroresFormulario: limpiarErroresFormulario
+  });
+})(window);
