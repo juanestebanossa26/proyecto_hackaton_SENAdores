@@ -161,18 +161,36 @@
   let alertaTimer = null;
 
   function mostrarMensaje(tipo, texto) {
+    const contenedor = $("alertaNegocio");
     const lista = $("listaNegocios");
-    if (!lista || !lista.parentNode) {
-      console.warn("Contenedor no encontrado en el DOM: #listaNegocios");
+    const usaContenedor = Boolean(contenedor);
+
+    if (!usaContenedor && (!lista || !lista.parentNode)) {
+      console.warn("Contenedor no encontrado en el DOM: #alertaNegocio ni #listaNegocios");
       return;
     }
 
     clearTimeout(alertaTimer);
 
-    if (!(alertaEl && alertaEl.isConnected)) {
+    const enDestino =
+      alertaEl &&
+      alertaEl.isConnected &&
+      (usaContenedor
+        ? alertaEl.parentNode === contenedor && contenedor.childNodes.length === 1
+        : alertaEl.parentNode === lista.parentNode && alertaEl.nextElementSibling === lista);
+
+    if (!enDestino) {
+      if (alertaEl && alertaEl.parentNode) {
+        alertaEl.parentNode.removeChild(alertaEl);
+      }
       alertaEl = document.createElement("div");
       alertaEl.setAttribute("role", "alert");
-      lista.parentNode.insertBefore(alertaEl, lista);
+      if (usaContenedor) {
+        contenedor.textContent = "";
+        contenedor.appendChild(alertaEl);
+      } else {
+        lista.parentNode.insertBefore(alertaEl, lista);
+      }
     }
 
     const claseTipo = tipo === "exito" ? "alert-success" : "alert-danger";
