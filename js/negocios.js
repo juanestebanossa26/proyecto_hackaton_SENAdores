@@ -157,6 +157,103 @@
   Object.assign(API, { validarFormulario, crearNegocio });
 
   // ==== UI ====
+  let alertaEl = null;
+  let alertaTimer = null;
+
+  function mostrarMensaje(tipo, texto) {
+    const lista = $("listaNegocios");
+    if (!lista || !lista.parentNode) {
+      console.warn("Contenedor no encontrado en el DOM: #listaNegocios");
+      return;
+    }
+
+    if (!alertaEl) {
+      alertaEl = document.createElement("div");
+      alertaEl.setAttribute("role", "alert");
+      lista.parentNode.insertBefore(alertaEl, lista);
+    }
+
+    const claseTipo = tipo === "exito" ? "alert-success" : "alert-danger";
+    alertaEl.className = "alert mb-3 " + claseTipo;
+    alertaEl.textContent = texto;
+
+    clearTimeout(alertaTimer);
+    alertaTimer = setTimeout(function () {
+      if (alertaEl) alertaEl.classList.add("d-none");
+    }, 4000);
+  }
+
+  function renderLista() {
+    const lista = $("listaNegocios");
+    if (!lista) {
+      console.warn("Contenedor no encontrado en el DOM: #listaNegocios");
+      return;
+    }
+
+    const usuarios = leerNegocios();
+    const base = typeof lugaresBase !== "undefined" && Array.isArray(lugaresBase) ? lugaresBase : [];
+    const partes = [];
+
+    if (usuarios.length === 0) {
+      partes.push(
+        '<div class="alert alert-light border text-muted mb-3">Aún no has inscrito negocios. ¡Sé el primero!</div>'
+      );
+    }
+
+    const renderTarjeta = (item, esBase) => {
+      const nombreRaw = String(item && item.nombre != null ? item.nombre : "");
+      const nombre = escapeHTML(nombreRaw);
+      const categoria = escapeHTML(item && item.categoria != null ? item.categoria : "");
+      const barrio = escapeHTML(item && item.barrio != null ? item.barrio : "");
+      const precioNum = Number(item && item.precio != null ? item.precio : 0);
+      const precio = escapeHTML((Number.isFinite(precioNum) ? precioNum : 0).toLocaleString("es-CO") + " COP");
+      const duracion = escapeHTML(item && item.duracion != null ? item.duracion : "");
+      const horario = escapeHTML(item && item.horario != null ? item.horario : "");
+      const telefono = escapeHTML(item && item.telefono != null ? item.telefono : "");
+      const textoWa = escapeHTML(encodeURIComponent("Hola, quiero preguntar por " + nombreRaw));
+      const insignia = esBase
+        ? '<span class="badge bg-secondary">Base</span>'
+        : '<span class="badge bg-success">Agregado por ti</span>';
+      const btnEliminar =
+        !esBase && item && item.origen === "usuario"
+          ? ` <button type="button" class="btn btn-outline-danger btn-sm btn-eliminar-negocio" data-id="${escapeHTML(item.id != null ? item.id : "")}">Eliminar</button>`
+          : "";
+
+      return (
+        `<div class="card mb-3">` +
+          `<div class="card-body">` +
+            `<div class="d-flex justify-content-between align-items-start gap-2 mb-2">` +
+              `<h5 class="card-title h6 mb-0">${nombre}</h5>` +
+              insignia +
+            `</div>` +
+            `<p class="card-text small mb-1">${categoria} · ${barrio}</p>` +
+            `<p class="card-text small mb-1">${precio} · ${duracion} min</p>` +
+            `<p class="card-text small text-muted mb-2">${horario}</p>` +
+            `<div class="d-flex flex-wrap gap-2">` +
+              `<a class="btn btn-success btn-sm" target="_blank" rel="noopener noreferrer" href="https://wa.me/${telefono}?text=${textoWa}">Probar WhatsApp</a>` +
+              btnEliminar +
+            `</div>` +
+          `</div>` +
+        `</div>`
+      );
+    };
+
+    usuarios.forEach((item) => partes.push(renderTarjeta(item, false)));
+    base.forEach((item) => partes.push(renderTarjeta(item, true)));
+
+    lista.innerHTML = partes.join("");
+  }
+
+  function eliminarNegocio(id) {
+    const actuales = leerNegocios();
+    const filtrados = actuales.filter((n) => !(n && n.origen === "usuario" && n.id === id));
+    if (filtrados.length === actuales.length) return;
+    guardarNegocios(filtrados);
+    renderLista();
+  }
+
+  Object.assign(API, { mostrarMensaje, renderLista, eliminarNegocio });
+
   // ==== INIT ====
   window.NegociosCartago = API;
 })();
