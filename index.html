@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ruta Viva Cartago — Turismo Cultural y Comercio Local</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Navegación -->
+  <nav class="navbar navbar-expand-lg sticky-top rvc-navbar">
+    <div class="container">
+      <a class="navbar-brand rvc-brand" href="#">Ruta Viva <span class="rvc-brand-accent">Cartago</span></a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContenido" aria-controls="navbarContenido" aria-expanded="false" aria-label="Abrir menú de navegación">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarContenido">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0 gap-lg-2" role="tablist">
+          <li class="nav-item" role="presentation">
+            <a class="nav-link rvc-nav-link active" id="nav-generador-tab" href="#generador" data-bs-toggle="pill" data-bs-target="#generador" role="tab" aria-controls="generador" aria-selected="true">Explorar ruta</a>
+          </li>
+          <li class="nav-item" role="presentation">
+            <a class="nav-link rvc-nav-link" id="nav-negocios-tab" href="#negocios" data-bs-toggle="pill" data-bs-target="#negocios" role="tab" aria-controls="negocios" aria-selected="false">Para comercios</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero editorial con textura textil sutil -->
+  <header class="rvc-hero text-white">
+    <div class="container py-4 py-md-5">
+      <div class="row align-items-center justify-content-between g-3">
+        <div class="col-12 col-lg-8">
+          <p class="rvc-eyebrow mb-2">Cartago · Valle del Cauca</p>
+          <h1 class="rvc-hero-title mb-2">Camina entre bordados, historia y café</h1>
+          <p class="rvc-hero-subtitle mb-0">
+            Arma un recorrido a tu ritmo por talleres artesanales, monumentos y sabores locales.
+          </p>
+        </div>
+        <div class="col-12 col-lg-4 d-flex flex-wrap gap-2 justify-content-lg-end">
+          <span class="rvc-pill-tag">Casa del Virrey</span>
+          <span class="rvc-pill-tag">Bordado Cartagüeño</span>
+          <span class="rvc-pill-tag">Café de Origen</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Selector de vista -->
+  <div class="container pt-3 pt-md-4">
+    <ul class="nav nav-pills nav-fill rvc-view-tabs p-1 mx-auto" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="tab-btn-generador" data-bs-toggle="pill" data-bs-target="#generador" type="button" role="tab" aria-controls="generador" aria-selected="true">
+          Armar mi Ruta
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-btn-negocios" data-bs-toggle="pill" data-bs-target="#negocios" type="button" role="tab" aria-controls="negocios" aria-selected="false">
+          Soy Comerciante
+        </button>
+      </li>
+    </ul>
+  </div>
+
+  <main class="tab-content pb-5">
+    <!-- Vista 1: Explorar / Armar Ruta -->
+    <section id="generador" class="tab-pane fade show active container py-3 py-md-4" role="tabpanel" aria-labelledby="tab-btn-generador">
+      <div class="row g-3 g-md-4">
+        <!-- Panel de filtros -->
+        <div class="col-12 col-lg-4">
+          <div class="card rvc-card h-100">
+            <div class="card-body p-3 p-md-4">
+              <!-- Slider Tiempo -->
+              <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <label for="tiempo" class="form-label mb-0 rvc-label">Tiempo disponible</label>
+                  <span id="tiempoValor" class="rvc-range-badge">4 horas</span>
+                </div>
+                <input type="range" class="form-range rvc-range" id="tiempo" min="60" max="480" step="60" value="240">
+                <div class="d-flex justify-content-between rvc-range-scale">
+                  <span>1 h</span>
+                  <span>4 h</span>
+                  <span>8 h</span>
+                </div>
+              </div>
+
+              <!-- Slider Presupuesto -->
+              <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <label for="presupuestoRango" class="form-label mb-0 rvc-label">Presupuesto</label>
+                  <span id="presupuestoValor" class="rvc-range-badge">$50.000 · Moderado</span>
+                </div>
+                <input type="range" class="form-range rvc-range" id="presupuestoRango" min="10000" max="150000" step="10000" value="50000">
+                <input type="hidden" id="presupuesto" value="moderado">
+                <div class="d-flex justify-content-between rvc-range-scale">
+                  <span>$10 mil</span>
+                  <span>$80 mil</span>
+                  <span>$150 mil</span>
+                </div>
+              </div>
+
+              <!-- Intereses -->
+              <div class="mb-4">
+                <span class="form-label rvc-label d-block mb-2">Qué quieres descubrir</span>
+                <div class="d-flex flex-column gap-2">
+                  <div class="form-check rvc-check-pill">
+                    <input class="form-check-input" type="checkbox" name="interes" id="interes1" value="Bordados y Artesanía" checked>
+                    <label class="form-check-label w-100" for="interes1">Bordados y Artesanía</label>
+                  </div>
+                  <div class="form-check rvc-check-pill">
+                    <input class="form-check-input" type="checkbox" name="interes" id="interes2" value="Café y Gastronomía" checked>
+                    <label class="form-check-label w-100" for="interes2">Café y Gastronomía</label>
+                  </div>
+                  <div class="form-check rvc-check-pill">
+                    <input class="form-check-input" type="checkbox" name="interes" id="interes3" value="Historia y Cultura" checked>
+                    <label class="form-check-label w-100" for="interes3">Historia y Cultura</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="d-grid gap-2">
+                <button type="button" id="btnGenerar" class="btn rvc-btn-terracota btn-lg py-3">
+                  Generar mi Ruta con IA
+                </button>
+              </div>
+
+              <div id="loader" class="d-none mt-3 text-center p-3 rvc-loader-box">
+                <div class="spinner-border rvc-spinner" role="status" aria-hidden="true"></div>
+                <p class="mb-0 mt-2 fw-semibold small">Diseñando tu recorrido…</p>
+              </div>
+
+              <div id="accionesRuta" class="d-none mt-3 d-grid">
+                <button type="button" id="btnCompartirRuta" class="btn rvc-btn-verde py-2">
+                  Compartir mi Ruta por WhatsApp
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mapa, impacto e itinerario -->
+        <div class="col-12 col-lg-8">
+          <div class="card rvc-card mb-3 mb-md-4">
+            <div class="card-body p-2 p-md-3">
+              <div id="mapaRuta"></div>
+            </div>
+          </div>
+
+          <div id="impactoEconomico" class="mb-3 mb-md-4" aria-live="polite"></div>
+          <div id="resultadoRuta" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vista 2: Página aparte para el comerciante -->
+    <section id="negocios" class="tab-pane fade container py-3 py-md-4" role="tabpanel" aria-labelledby="tab-btn-negocios">
+      <div class="row g-3 g-md-4 align-items-start">
+        <div class="col-12 col-lg-5">
+          <div class="card rvc-card">
+            <div class="card-body p-3 p-md-4">
+              <h2 class="h4 rvc-section-title mb-1">Inscribir mi negocio</h2>
+              <p class="text-muted small mb-3">Registra tu taller, café o espacio cultural en el circuito.</p>
+
+              <div class="mb-3">
+                <label for="negNombre" class="form-label rvc-label">Nombre del negocio</label>
+                <input type="text" id="negNombre" class="form-control" placeholder="Ej: Bordados Doña Marta">
+              </div>
+
+              <div class="row g-2 g-md-3 mb-3">
+                <div class="col-12 col-sm-6">
+                  <label for="negCategoria" class="form-label rvc-label">Categoría</label>
+                  <select id="negCategoria" class="form-select">
+                    <option value="Bordados y Artesanía">Bordados y Artesanía</option>
+                    <option value="Café y Gastronomía">Café y Gastronomía</option>
+                    <option value="Historia y Cultura">Historia y Cultura</option>
+                  </select>
+                </div>
+                <div class="col-12 col-sm-6">
+                  <label for="negBarrio" class="form-label rvc-label">Barrio</label>
+                  <input type="text" id="negBarrio" class="form-control" placeholder="Ej: Centro">
+                </div>
+              </div>
+
+              <div class="row g-2 g-md-3 mb-3">
+                <div class="col-6">
+                  <label for="negPrecio" class="form-label rvc-label">Desde (COP)</label>
+                  <input type="number" id="negPrecio" class="form-control" min="10000" step="1000" placeholder="10000">
+                </div>
+                <div class="col-6">
+                  <label for="negDuracion" class="form-label rvc-label">Visita (min)</label>
+                  <input type="number" id="negDuracion" class="form-control" min="15" step="15" placeholder="60">
+                </div>
+              </div>
+
+              <div class="row g-2 g-md-3 mb-3">
+                <div class="col-12 col-sm-6">
+                  <label for="negHorario" class="form-label rvc-label">Horario</label>
+                  <input type="text" id="negHorario" class="form-control" placeholder="Lun–Sáb 9:00–17:00">
+                </div>
+                <div class="col-12 col-sm-6">
+                  <label for="negWhatsapp" class="form-label rvc-label">WhatsApp</label>
+                  <input type="tel" id="negWhatsapp" class="form-control" placeholder="573001234567">
+                </div>
+              </div>
+
+              <div id="alertaNegocio" aria-live="polite" class="mb-3"></div>
+
+              <div class="d-grid">
+                <button type="button" id="btnGuardarNegocio" class="btn rvc-btn-terracota btn-lg py-2">
+                  Inscribir mi negocio
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-7">
+          <div class="card rvc-card">
+            <div class="card-body p-3 p-md-4">
+              <h3 class="h5 mb-3 rvc-card-title">Comercios en la ruta</h3>
+              <div id="listaNegocios" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rvc-footer py-4">
+    <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 text-center text-sm-start">
+      <span class="fw-semibold">Ruta Viva Cartago</span>
+      <span class="small opacity-75">Patrimonio, bordado y comercio local · Valle del Cauca</span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    (function () {
+      const tiempoInput = document.getElementById('tiempo');
+      const tiempoValor = document.getElementById('tiempoValor');
+      const rango = document.getElementById('presupuestoRango');
+      const presupuestoHidden = document.getElementById('presupuesto');
+      const presupuestoValor = document.getElementById('presupuestoValor');
+
+      function actualizarTiempo() {
+        const mins = Number(tiempoInput.value);
+        const horas = mins / 60;
+        tiempoValor.textContent = horas === 1 ? '1 hora' : (horas === 8 ? 'Día completo (8 h)' : horas + ' horas');
+      }
+
+      function actualizarPresupuesto() {
+        const monto = Number(rango.value);
+        let nivel = 'alto';
+        let etiqueta = 'Alto';
+        if (monto <= 40000) {
+          nivel = 'economico';
+          etiqueta = 'Económico';
+        } else if (monto <= 100000) {
+          nivel = 'moderado';
+          etiqueta = 'Moderado';
+        }
+        presupuestoHidden.value = nivel;
+        presupuestoValor.textContent = '$' + monto.toLocaleString('es-CO') + ' · ' + etiqueta;
+      }
+
+      tiempoInput.addEventListener('input', actualizarTiempo);
+      rango.addEventListener('input', actualizarPresupuesto);
+      actualizarTiempo();
+      actualizarPresupuesto();
+    })();
+  </script>
+  <script src="js/data.js" defer></script>
+  <script src="js/rutaIA.js" defer></script>
+  <script src="js/negocios.js" defer></script>
+</body>
+</html>
