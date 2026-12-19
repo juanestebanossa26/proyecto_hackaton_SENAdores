@@ -15,7 +15,6 @@
   const estadoGrid = {
     busqueda: '',
     categoria: 'todas',
-    origen: 'todos',
     ordenColumna: 'nombre',
     ordenDir: 'asc',
     pagina: 1,
@@ -23,22 +22,26 @@
   };
 
   let debounceTimer = null;
-  let eliminacionPendiente = null;
+  let accionPendiente = null;
+  let negocioEnEdicion = null;
 
   function normalizarTexto(texto) {
     return String(texto == null ? '' : texto)
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
       .trim()
       .replace(/\s+/g, ' ');
   }
 
   function claveNegocio(item) {
+    if (RVC.storage && typeof RVC.storage.claveNombreMunicipio === 'function') {
+      return RVC.storage.claveNombreMunicipio(item);
+    }
     const municipio = normalizarTexto(item && item.municipio) || 'cartago';
     const nombre = normalizarTexto(item && item.nombre);
-    const barrio = normalizarTexto(item && item.barrio);
-    return municipio + '|' + nombre + '|' + barrio;
+    return municipio + '|' + nombre;
   }
 
   function obtenerElementos() {
@@ -56,11 +59,19 @@
         horaCierra: document.getElementById('negHoraCierra'),
         whatsapp: document.getElementById('negWhatsapp'),
         pin: document.getElementById('negPin'),
+        lat: document.getElementById('negLat'),
+        lng: document.getElementById('negLng'),
         menu: document.getElementById('negMenu'),
         menuArchivo: document.getElementById('negMenuArchivo')
       },
       btnTogglePin: document.getElementById('btnTogglePin'),
+      bannerEdicion: document.getElementById('bannerEdicionNegocio'),
+      bannerEdicionNombre: document.getElementById('bannerEdicionNombre'),
+      btnCancelarEdicion: document.getElementById('btnCancelarEdicion'),
+      tituloFormNegocio: document.getElementById('tituloFormNegocio'),
       modalEliminar: document.getElementById('modalEliminarNegocio'),
+      modalTitulo: document.getElementById('modalEliminarTitulo'),
+      modalAccionTexto: document.getElementById('modalEliminarAccionTexto'),
       modalNombre: document.getElementById('modalEliminarNombre'),
       modalLabel: document.getElementById('modalEliminarLabel'),
       modalAyuda: document.getElementById('modalEliminarAyuda'),
@@ -95,6 +106,10 @@
 
     if (RVC.horario && typeof RVC.horario.reiniciar === 'function') {
       RVC.horario.reiniciar();
+    }
+
+    if (RVC.mapaRegistro && typeof RVC.mapaRegistro.reiniciar === 'function') {
+      RVC.mapaRegistro.reiniciar(ui.campos.municipio ? ui.campos.municipio.value : 'Cartago');
     }
   }
 
@@ -149,24 +164,6 @@
     });
     toolbar.appendChild(catSelect);
 
-    const origenSelect = dom.crearElemento('select', {
-      className: 'form-select form-select-sm rvc-grid-select',
-      attrs: { id: 'rvcGridOrigen', 'aria-label': 'Filtrar por origen' }
-    });
-    [
-      { value: 'todos', label: 'Todos los orígenes' },
-      { value: 'base', label: 'Base' },
-      { value: 'manual', label: 'Inscritos por mí' }
-    ].forEach(function (ori) {
-      const opt = dom.crearElemento('option', {
-        text: ori.label,
-        attrs: { value: ori.value }
-      });
-      if (ori.value === estadoGrid.origen) opt.selected = true;
-      origenSelect.appendChild(opt);
-    });
-    toolbar.appendChild(origenSelect);
-
     const btnLimpiar = dom.crearElemento('button', {
       className: 'btn btn-sm btn-outline-secondary',
       text: 'Limpiar filtros',
@@ -198,12 +195,6 @@
       actualizarContenidoGrid(contenedor, ui.filtroMunicipio ? ui.filtroMunicipio.value : 'todos');
     });
 
-    origenSelect.addEventListener('change', function () {
-      estadoGrid.origen = origenSelect.value;
-      estadoGrid.pagina = 1;
-      actualizarContenidoGrid(contenedor, ui.filtroMunicipio ? ui.filtroMunicipio.value : 'todos');
-    });
-
     btnLimpiar.addEventListener('click', function () {
       limpiarFiltrosGrid(contenedor, ui);
     });
@@ -212,15 +203,12 @@
   function limpiarFiltrosGrid(contenedor, ui) {
     estadoGrid.busqueda = '';
     estadoGrid.categoria = 'todas';
-    estadoGrid.origen = 'todos';
     estadoGrid.pagina = 1;
 
     const searchInput = contenedor.querySelector('#rvcGridBuscar');
     const catSelect = contenedor.querySelector('#rvcGridCategoria');
-    const origenSelect = contenedor.querySelector('#rvcGridOrigen');
     if (searchInput) searchInput.value = '';
     if (catSelect) catSelect.value = 'todas';
-    if (origenSelect) origenSelect.value = 'todos';
     if (ui && ui.filtroMunicipio) {
       ui.filtroMunicipio.value = 'todos';
       ui.filtroMunicipio.dispatchEvent(new Event('change'));
@@ -234,12 +222,6 @@
 
     const filtrados = negocios.filter(function (item) {
       if (estadoGrid.categoria !== 'todas' && item.categoria !== estadoGrid.categoria) {
-        return false;
-      }
-      if (estadoGrid.origen === 'base' && item.esManual) {
-        return false;
-      }
-      if (estadoGrid.origen === 'manual' && !item.esManual) {
         return false;
       }
       if (query) {
@@ -263,12 +245,6 @@
       if (col === 'precio' || col === 'duracion') {
         va = Number(a[col]) || 0;
         vb = Number(b[col]) || 0;
-        return (va - vb) * dir;
-      }
-
-      if (col === 'origen') {
-        va = a.esManual ? 1 : 0;
-        vb = b.esManual ? 1 : 0;
         return (va - vb) * dir;
       }
 
@@ -297,12 +273,6 @@
         ? '1 comercio activo en la ruta'
         : directorio.total + ' comercios activos en la ruta';
     resumenEl.appendChild(dom.crearElemento('span', { className: 'fw-semibold', text: etiquetaTotal }));
-
-    const textoManuales =
-      directorio.totalManuales === 1
-        ? '1 inscrito manualmente'
-        : directorio.totalManuales + ' inscritos manualmente';
-    resumenEl.appendChild(dom.crearElemento('span', { className: 'badge-propio', text: textoManuales }));
   }
 
   function actualizarContenidoGrid(contenedor, municipioFiltro) {
@@ -360,7 +330,6 @@
       { id: 'precio', label: 'Desde (COP)', sortable: true },
       { id: 'duracion', label: 'Duración', sortable: true },
       { id: 'horario', label: 'Horario', sortable: true },
-      { id: 'origen', label: 'Origen', sortable: true },
       { id: 'acciones', label: 'Acciones', sortable: false }
     ];
 
@@ -473,22 +442,29 @@
         })
       );
 
-      tr.appendChild(
-        dom.crearElemento('td', {
-          className: 'small',
-          text: negocio.horario || 'Por confirmar',
-          attrs: { 'data-label': 'Horario' }
-        })
-      );
-
-      const tdOrigen = dom.crearElemento('td', { attrs: { 'data-label': 'Origen' } });
-      tdOrigen.appendChild(
+      const tdHorario = dom.crearElemento('td', {
+        className: 'small',
+        attrs: { 'data-label': 'Horario' }
+      });
+      tdHorario.appendChild(
         dom.crearElemento('span', {
-          className: negocio.esManual ? 'badge-propio' : 'badge-municipio',
-          text: negocio.esManual ? 'Inscrito por mí' : 'Base'
+          className: 'd-block',
+          text: negocio.horario || 'Por confirmar'
         })
       );
-      tr.appendChild(tdOrigen);
+      if (RVC.horariosEstado && typeof RVC.horariosEstado.evaluarEstadoHorario === 'function') {
+        const est = RVC.horariosEstado.evaluarEstadoHorario(negocio);
+        if (est.conocido) {
+          tdHorario.appendChild(
+            dom.crearElemento('span', {
+              className: (est.abierto ? 'rvc-badge-abierto' : 'rvc-badge-cerrado') + ' mt-1',
+              text: est.etiqueta,
+              attrs: { title: est.detalle || negocio.horario }
+            })
+          );
+        }
+      }
+      tr.appendChild(tdHorario);
 
       const tdAcciones = dom.crearElemento('td', {
         className: 'rvc-grid-acciones',
@@ -512,6 +488,20 @@
       }
 
       if (negocio.esManual && negocio.id) {
+        tdAcciones.appendChild(
+          dom.crearElemento('button', {
+            className: 'btn btn-sm btn-outline-success',
+            text: negocio.protegidoConPin ? 'Editar 🔒' : 'Editar',
+            attrs: {
+              type: 'button',
+              'aria-label': 'Editar negocio ' + negocio.nombre
+            },
+            dataset: {
+              action: 'editar',
+              id: negocio.id
+            }
+          })
+        );
         tdAcciones.appendChild(
           dom.crearElemento('button', {
             className: 'btn btn-sm btn-outline-danger',
@@ -625,19 +615,104 @@
     return ui.filtroMunicipio ? ui.filtroMunicipio.value : 'todos';
   }
 
+  function salirModoEdicion(ui) {
+    negocioEnEdicion = null;
+    if (ui.bannerEdicion) ui.bannerEdicion.classList.add('d-none');
+    if (ui.tituloFormNegocio) ui.tituloFormNegocio.textContent = 'Inscribir mi negocio';
+    if (ui.btnGuardar) ui.btnGuardar.textContent = 'Inscribir mi negocio';
+    if (ui.campos.pin) {
+      ui.campos.pin.setAttribute('placeholder', 'Ej: 4829');
+      ui.campos.pin.setAttribute('required', 'required');
+    }
+  }
+
+  function entrarModoEdicion(idNegocio, ui) {
+    const registro =
+      typeof RVC.storage.obtenerNegocioLocalPorId === 'function'
+        ? RVC.storage.obtenerNegocioLocalPorId(idNegocio)
+        : null;
+    if (!registro) return;
+
+    negocioEnEdicion = {
+      id: String(registro.id),
+      nombre: registro.nombre,
+      pinSalt: registro.pinSalt || '',
+      pinHash: registro.pinHash || '',
+      protegidoConPin: Boolean(registro.pinHash && registro.pinSalt),
+      menuArchivoNombre: registro.menuArchivoNombre || '',
+      menuArchivoData: registro.menuArchivoData || ''
+    };
+
+    if (ui.campos.nombre) ui.campos.nombre.value = registro.nombre || '';
+    if (ui.campos.municipio) ui.campos.municipio.value = registro.municipio || 'Cartago';
+    if (ui.campos.categoria) ui.campos.categoria.value = registro.categoria || 'Bordados y Artesanía';
+    if (ui.campos.barrio) ui.campos.barrio.value = registro.barrio || '';
+    if (ui.campos.precio) ui.campos.precio.value = registro.precio != null ? String(registro.precio) : '';
+    if (ui.campos.duracion) ui.campos.duracion.value = registro.duracion != null ? String(registro.duracion) : '';
+    if (ui.campos.whatsapp) ui.campos.whatsapp.value = registro.whatsapp || '';
+    if (ui.campos.menu) ui.campos.menu.value = registro.menu || '';
+    if (ui.campos.menuArchivo) ui.campos.menuArchivo.value = '';
+    if (ui.campos.pin) {
+      ui.campos.pin.value = '';
+      if (negocioEnEdicion.protegidoConPin) {
+        ui.campos.pin.setAttribute('placeholder', 'Opcional (mantiene el actual)');
+        ui.campos.pin.removeAttribute('required');
+      } else {
+        ui.campos.pin.setAttribute('placeholder', 'Define un PIN (4–6 dígitos)');
+      }
+    }
+
+    if (RVC.validacion) {
+      RVC.validacion.limpiarErroresFormulario(ui.campos);
+    }
+
+    if (RVC.horario && typeof RVC.horario.establecerEstado === 'function') {
+      RVC.horario.establecerEstado(registro);
+    }
+
+    if (ui.bannerEdicion) ui.bannerEdicion.classList.remove('d-none');
+    if (ui.bannerEdicionNombre) ui.bannerEdicionNombre.textContent = registro.nombre || '';
+    if (ui.tituloFormNegocio) ui.tituloFormNegocio.textContent = 'Editar negocio';
+    if (ui.btnGuardar) ui.btnGuardar.textContent = 'Guardar cambios';
+
+    // Activar pestaña "Inscribirse" y ubicar el pin en el mini-mapa
+    const tabNegocios = document.getElementById('tab-btn-negocios');
+    if (tabNegocios && global.bootstrap && global.bootstrap.Tab) {
+      global.bootstrap.Tab.getOrCreateInstance(tabNegocios).show();
+    } else if (tabNegocios) {
+      tabNegocios.click();
+    }
+
+    if (
+      RVC.mapaRegistro &&
+      typeof RVC.mapaRegistro.colocarPin === 'function' &&
+      Number.isFinite(Number(registro.lat)) &&
+      Number.isFinite(Number(registro.lng))
+    ) {
+      global.setTimeout(function () {
+        RVC.mapaRegistro.redimensionar();
+        RVC.mapaRegistro.colocarPin(registro.lat, registro.lng, 'Ubicación actual del negocio');
+      }, 180);
+    }
+  }
+
   function manejarGuardar(ui) {
     if (!RVC.validacion || !RVC.storage || !RVC.alertas) {
       return;
     }
 
-    const resultadoValidacion = RVC.validacion.validarFormularioNegocio(ui.campos);
+    const esEdicion = Boolean(negocioEnEdicion);
+    const pinOpcional = Boolean(esEdicion && negocioEnEdicion.protegidoConPin);
+    const resultadoValidacion = RVC.validacion.validarFormularioNegocio(ui.campos, {
+      pinOpcional: pinOpcional
+    });
 
     if (!resultadoValidacion.valido) {
       RVC.validacion.marcarCamposInvalidos(ui.campos, resultadoValidacion.camposInvalidos);
       RVC.alertas.mostrarAlerta(ui.alerta, {
         tipo: 'danger',
         titulo: 'Revisa los datos del formulario',
-        mensaje: 'Completa todos los campos obligatorios antes de inscribir el negocio:',
+        mensaje: 'Completa todos los campos obligatorios antes de guardar:',
         detalles: resultadoValidacion.errores
       });
 
@@ -649,31 +724,36 @@
 
     const nuevo = Object.assign({}, resultadoValidacion.negocio);
 
-    // Prevenir duplicados por municipio + nombre + barrio
+    // Prevenir negocios repetidos por municipio + nombre (ignorando tildes, signos y mayúsculas)
     const claveNueva = claveNegocio(nuevo);
+    const idExcluir = esEdicion ? String(negocioEnEdicion.id) : '';
     const locales = RVC.storage.leerNegociosLocales();
     const directorio = RVC.storage.obtenerDirectorioNegocios('todos');
     const existentes = (Array.isArray(locales) ? locales : []).concat(
       directorio && Array.isArray(directorio.negocios) ? directorio.negocios : []
     );
     const yaExiste = existentes.some(function (item) {
+      if (idExcluir && String(item && item.id) === idExcluir) {
+        return false;
+      }
       return claveNegocio(item) === claveNueva;
     });
 
     if (yaExiste) {
-      RVC.validacion.marcarCamposInvalidos(
-        ui.campos,
-        [ui.campos.nombre, ui.campos.barrio].filter(Boolean)
-      );
+      const munCfgDup =
+        RVC.config && typeof RVC.config.obtenerMunicipioConfig === 'function'
+          ? RVC.config.obtenerMunicipioConfig(nuevo.municipio)
+          : { nombre: 'Cartago' };
+      RVC.validacion.marcarCamposInvalidos(ui.campos, [ui.campos.nombre].filter(Boolean));
       RVC.alertas.mostrarAlerta(ui.alerta, {
         tipo: 'warning',
-        titulo: 'Este negocio ya está inscrito',
+        titulo: 'Negocio repetido',
         mensaje:
-          'Ya existe «' +
+          'Ya existe un negocio llamado «' +
           nuevo.nombre +
           '» en ' +
-          nuevo.barrio +
-          '. Cambia el nombre o el barrio si es otro local.'
+          munCfgDup.nombre +
+          '. No se permiten negocios repetidos en el mismo municipio.'
       });
       if (ui.campos.nombre) ui.campos.nombre.focus();
       return;
@@ -681,16 +761,28 @@
 
     if (ui.campos.menu && ui.campos.menu.value.trim()) {
       nuevo.menu = RVC.validacion.sanitizarTexto(ui.campos.menu.value, 400);
+    } else {
+      nuevo.menu = '';
+    }
+
+    if (esEdicion && negocioEnEdicion.menuArchivoData) {
+      nuevo.menuArchivoNombre = negocioEnEdicion.menuArchivoNombre;
+      nuevo.menuArchivoData = negocioEnEdicion.menuArchivoData;
     }
 
     const finalizarGuardado = function (payloadFinal) {
       const continuarPersistencia = function (payloadSeguro) {
-        const guardado = RVC.storage.guardarNegocioLocal(payloadSeguro);
+        let guardado;
+        if (esEdicion) {
+          guardado = RVC.storage.actualizarNegocioLocal(negocioEnEdicion.id, payloadSeguro);
+        } else {
+          guardado = RVC.storage.guardarNegocioLocal(payloadSeguro);
+        }
 
         if (!guardado.ok) {
           RVC.alertas.mostrarAlerta(ui.alerta, {
             tipo: 'warning',
-            titulo: 'No se pudo guardar el negocio',
+            titulo: esEdicion ? 'No se pudo actualizar' : 'No se pudo guardar el negocio',
             mensaje: guardado.error || 'Verifica los permisos o espacio del almacenamiento local.'
           });
           return;
@@ -701,22 +793,28 @@
             ? RVC.config.obtenerMunicipioConfig(guardado.negocio.municipio)
             : { nombre: 'Cartago' };
 
+        salirModoEdicion(ui);
         limpiarFormulario(ui);
         renderizarListaNegocios(ui.lista, obtenerFiltroActual(ui));
 
         RVC.alertas.mostrarAlerta(ui.alerta, {
           tipo: 'success',
-          titulo: '¡Negocio inscrito con éxito!',
-          mensaje:
-            '«' +
-            guardado.negocio.nombre +
-            '» quedó registrado en ' +
-            municipioCfg.nombre +
-            (guardado.negocio.pinHash ? ' protegido con tu PIN de propietario' : '') +
-            ' y ya entra automáticamente en las rutas y en la tabla de Comercios.'
+          titulo: esEdicion ? '¡Negocio actualizado!' : '¡Negocio inscrito con éxito!',
+          mensaje: esEdicion
+            ? 'Los cambios de «' +
+              guardado.negocio.nombre +
+              '» en ' +
+              municipioCfg.nombre +
+              ' se guardaron correctamente.'
+            : '«' +
+              guardado.negocio.nombre +
+              '» quedó registrado en ' +
+              municipioCfg.nombre +
+              (guardado.negocio.pinHash ? ' protegido con tu PIN de propietario' : '') +
+              ' y ya entra automáticamente en las rutas y en la tabla de Comercios.'
         });
 
-        notificarActualizacion('creado', guardado.negocio);
+        notificarActualizacion(esEdicion ? 'actualizado' : 'creado', guardado.negocio);
       };
 
       if (resultadoValidacion.pinPlano && RVC.seguridad && typeof RVC.seguridad.crearHashPin === 'function') {
@@ -726,6 +824,10 @@
           continuarPersistencia(payloadFinal);
         });
       } else {
+        if (esEdicion && negocioEnEdicion.pinHash && negocioEnEdicion.pinSalt) {
+          payloadFinal.pinSalt = negocioEnEdicion.pinSalt;
+          payloadFinal.pinHash = negocioEnEdicion.pinHash;
+        }
         continuarPersistencia(payloadFinal);
       }
     };
@@ -804,6 +906,15 @@
       return;
     }
 
+    const botonEditar = event.target.closest('button[data-action="editar"]');
+    if (botonEditar && ui.lista.contains(botonEditar)) {
+      const idEditar = botonEditar.dataset.id;
+      if (idEditar && RVC.storage) {
+        solicitarVerificacionSegura(idEditar, 'editar', ui);
+      }
+      return;
+    }
+
     const boton = event.target.closest('button[data-action="eliminar"]');
     if (!boton || !ui.lista.contains(boton)) {
       return;
@@ -814,7 +925,7 @@
       return;
     }
 
-    solicitarEliminacionSegura(idNegocio, ui);
+    solicitarVerificacionSegura(idNegocio, 'eliminar', ui);
   }
 
   function mostrarErrorModal(ui, texto) {
@@ -828,7 +939,7 @@
       const inst = global.bootstrap.Modal.getInstance(ui.modalEliminar);
       if (inst) inst.hide();
     }
-    eliminacionPendiente = null;
+    accionPendiente = null;
   }
 
   function ejecutarEliminacionConfirmada(idNegocio, ui) {
@@ -837,6 +948,11 @@
 
     if (RVC.seguridad) {
       RVC.seguridad.limpiarIntentos(idNegocio);
+    }
+
+    if (negocioEnEdicion && negocioEnEdicion.id === String(idNegocio)) {
+      salirModoEdicion(ui);
+      limpiarFormulario(ui);
     }
 
     cerrarModalEliminar(ui);
@@ -866,7 +982,7 @@
     notificarActualizacion('eliminado', resultado.eliminado);
   }
 
-  function solicitarEliminacionSegura(idNegocio, ui) {
+  function solicitarVerificacionSegura(idNegocio, tipoAccion, ui) {
     const cred =
       typeof RVC.storage.obtenerCredencialesNegocio === 'function'
         ? RVC.storage.obtenerCredencialesNegocio(idNegocio)
@@ -874,27 +990,45 @@
 
     if (!cred) return;
 
-    // Si el modal no existe en el DOM (entorno mínimo), no permite eliminar sin verificación si tiene PIN
+    const esEditar = tipoAccion === 'editar';
+
     if (!ui.modalEliminar || !ui.modalInput) {
       if (!cred.protegidoConPin) {
-        ejecutarEliminacionConfirmada(idNegocio, ui);
+        if (esEditar) {
+          entrarModoEdicion(idNegocio, ui);
+        } else {
+          ejecutarEliminacionConfirmada(idNegocio, ui);
+        }
       }
       return;
     }
 
-    eliminacionPendiente = cred;
+    accionPendiente = { accion: tipoAccion, cred: cred };
     ui.modalInput.value = '';
     mostrarErrorModal(ui, '');
 
+    if (ui.modalTitulo) {
+      ui.modalTitulo.textContent = esEditar ? 'Verificar para editar' : 'Confirmar eliminación';
+    }
+    if (ui.modalAccionTexto) {
+      ui.modalAccionTexto.textContent = esEditar ? 'Vas a editar los datos de ' : 'Vas a retirar ';
+    }
     if (ui.modalNombre) {
       ui.modalNombre.textContent = cred.nombre;
+    }
+    if (ui.btnConfirmarEliminar) {
+      ui.btnConfirmarEliminar.textContent = esEditar ? 'Verificar y editar' : 'Verificar y eliminar';
+      ui.btnConfirmarEliminar.className = esEditar
+        ? 'btn btn-sm rvc-btn-verde fw-semibold'
+        : 'btn btn-sm btn-danger fw-semibold';
     }
 
     if (cred.protegidoConPin) {
       if (ui.modalLabel) ui.modalLabel.textContent = 'Ingresa tu PIN de propietario (4 a 6 dígitos)';
       if (ui.modalAyuda) {
-        ui.modalAyuda.textContent =
-          'Este negocio está protegido. Solo quien registró el PIN puede eliminarlo.';
+        ui.modalAyuda.textContent = esEditar
+          ? 'Solo quien registró el PIN puede modificar los datos de este negocio.'
+          : 'Este negocio está protegido. Solo quien registró el PIN puede eliminarlo.';
       }
       ui.modalInput.setAttribute('type', 'password');
       ui.modalInput.setAttribute('inputmode', 'numeric');
@@ -903,8 +1037,9 @@
     } else {
       if (ui.modalLabel) ui.modalLabel.textContent = 'Escribe el nombre exacto del negocio para confirmar';
       if (ui.modalAyuda) {
-        ui.modalAyuda.textContent =
-          'Este negocio fue registrado antes de activar PIN. Confirma escribiendo su nombre para evitar borrados accidentales.';
+        ui.modalAyuda.textContent = esEditar
+          ? 'Este negocio fue registrado antes de activar PIN. Confirma su nombre para editarlo y asignarle un PIN.'
+          : 'Este negocio fue registrado antes de activar PIN. Confirma escribiendo su nombre para evitar borrados accidentales.';
       }
       ui.modalInput.setAttribute('type', 'text');
       ui.modalInput.setAttribute('inputmode', 'text');
@@ -918,10 +1053,24 @@
     }
   }
 
-  function manejarConfirmarEliminacion(ui) {
-    if (!eliminacionPendiente || !ui.modalInput) return;
+  function ejecutarAccionVerificada(pendiente, ui) {
+    if (RVC.seguridad) {
+      RVC.seguridad.limpiarIntentos(pendiente.cred.id);
+    }
+    if (pendiente.accion === 'editar') {
+      const idEditar = pendiente.cred.id;
+      cerrarModalEliminar(ui);
+      entrarModoEdicion(idEditar, ui);
+    } else {
+      ejecutarEliminacionConfirmada(pendiente.cred.id, ui);
+    }
+  }
 
-    const cred = eliminacionPendiente;
+  function manejarConfirmarEliminacion(ui) {
+    if (!accionPendiente || !ui.modalInput) return;
+
+    const pendiente = accionPendiente;
+    const cred = pendiente.cred;
     const valorIngresado = String(ui.modalInput.value || '').trim();
 
     if (cred.protegidoConPin) {
@@ -963,19 +1112,18 @@
             return;
           }
 
-          ejecutarEliminacionConfirmada(cred.id, ui);
+          ejecutarAccionVerificada(pendiente, ui);
         });
       }
       return;
     }
 
-    // Negocio antiguo sin PIN: validar nombre escrito
     if (normalizarTexto(valorIngresado) !== normalizarTexto(cred.nombre)) {
       mostrarErrorModal(ui, 'El nombre no coincide. Escribe «' + cred.nombre + '» para confirmar.');
       return;
     }
 
-    ejecutarEliminacionConfirmada(cred.id, ui);
+    ejecutarAccionVerificada(pendiente, ui);
   }
 
   function manejarCambioLista(event, ui) {
@@ -1026,6 +1174,16 @@
         }
       });
     });
+
+    if (ui.btnCancelarEdicion) {
+      ui.btnCancelarEdicion.addEventListener('click', function () {
+        salirModoEdicion(ui);
+        limpiarFormulario(ui);
+        if (RVC.alertas && ui.alerta) {
+          RVC.alertas.limpiarAlerta(ui.alerta);
+        }
+      });
+    }
 
     if (ui.btnTogglePin && ui.campos.pin) {
       ui.btnTogglePin.addEventListener('click', function () {

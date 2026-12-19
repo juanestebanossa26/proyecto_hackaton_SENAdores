@@ -146,9 +146,69 @@
     reiniciar();
   }
 
+  function obtenerEstado() {
+    const contenedorDias = document.getElementById('negDiasSelector');
+    const horaAbre = document.getElementById('negHoraAbre');
+    const horaCierra = document.getElementById('negHoraCierra');
+    return {
+      dias: obtenerDiasSeleccionados(contenedorDias),
+      horaAbre: horaAbre ? horaAbre.value : '',
+      horaCierra: horaCierra ? horaCierra.value : ''
+    };
+  }
+
+  function establecerEstado(negocio) {
+    const contenedorDias = document.getElementById('negDiasSelector');
+    const horaAbre = document.getElementById('negHoraAbre');
+    const horaCierra = document.getElementById('negHoraCierra');
+    const inputHorario = document.getElementById('negHorario');
+    if (!contenedorDias) return;
+
+    if (
+      negocio &&
+      Array.isArray(negocio.horarioDias) &&
+      negocio.horarioDias.length &&
+      negocio.horaAbre &&
+      negocio.horaCierra
+    ) {
+      aplicarDias(contenedorDias, negocio.horarioDias.map(Number));
+      if (horaAbre) horaAbre.value = negocio.horaAbre;
+      if (horaCierra) horaCierra.value = negocio.horaCierra;
+      actualizarResumenHorario();
+      return;
+    }
+
+    if (
+      negocio &&
+      RVC.horariosEstado &&
+      typeof RVC.horariosEstado.extraerEstructuraHorario === 'function'
+    ) {
+      const est = RVC.horariosEstado.extraerEstructuraHorario(negocio);
+      if (est && est.dias.length) {
+        const pad2 = function (n) { return String(n).padStart(2, '0'); };
+        aplicarDias(contenedorDias, est.dias);
+        if (horaAbre) {
+          horaAbre.value = pad2(Math.floor(est.abre / 60)) + ':' + pad2(est.abre % 60);
+        }
+        if (horaCierra) {
+          horaCierra.value = pad2(Math.floor(est.cierra / 60)) + ':' + pad2(est.cierra % 60);
+        }
+        actualizarResumenHorario();
+        return;
+      }
+    }
+
+    reiniciar();
+    if (inputHorario && negocio && negocio.horario) {
+      inputHorario.value = negocio.horario;
+    }
+  }
+
   RVC.horario = Object.freeze({
     init: init,
     reiniciar: reiniciar,
+    establecerEstado: establecerEstado,
+    obtenerEstado: obtenerEstado,
     actualizarResumenHorario: actualizarResumenHorario,
     formatearDias: formatearDias
   });

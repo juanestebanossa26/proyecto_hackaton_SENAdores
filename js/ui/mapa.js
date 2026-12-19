@@ -122,24 +122,6 @@
     }
   }
 
-  const FOTOS_POPUP_SITIO = Object.freeze({
-    'cat-casa-virrey':
-      'https://commons.wikimedia.org/wiki/Special:FilePath/Casa_del_Virrey._Cartago,_Valle,_Colombia.JPG?width=400',
-    'cat-catedral-carmen':
-      'https://commons.wikimedia.org/wiki/Special:FilePath/Catedral_de_Cartago.JPG?width=400',
-    'cat-iglesia-guadalupe':
-      'https://commons.wikimedia.org/wiki/Special:FilePath/Iglesia_de_Nuestra_Se%C3%B1ora_de_Guadalupe_1.JPG?width=400'
-  });
-
-  const FOTOS_POPUP_CATEGORIA = Object.freeze({
-    'Bordados y Artesanía':
-      'https://commons.wikimedia.org/wiki/Special:FilePath/Backstitch_hand_embroidery.jpg?width=400',
-    'Café y Gastronomía':
-      'https://commons.wikimedia.org/wiki/Special:FilePath/A_small_cup_of_coffee.JPG?width=400',
-    'Historia y Cultura':
-      'https://commons.wikimedia.org/wiki/Special:FilePath/Casa_del_Virrey._Cartago,_Valle,_Colombia.JPG?width=400'
-  });
-
   const EMOJIS_POPUP = Object.freeze({
     'Bordados y Artesanía': '🧵',
     'Café y Gastronomía': '☕',
@@ -147,19 +129,10 @@
   });
 
   function obtenerFotoParada(parada) {
-    if (parada && parada.menuArchivoData && /^data:image\//i.test(parada.menuArchivoData)) {
-      return parada.menuArchivoData;
+    if (RVC.config && typeof RVC.config.obtenerFotoLocal === 'function') {
+      return RVC.config.obtenerFotoLocal(parada);
     }
-    if (parada && parada.foto && /^(https:\/\/|data:image\/)/i.test(parada.foto)) {
-      return parada.foto;
-    }
-    if (parada && parada.id && FOTOS_POPUP_SITIO[parada.id]) {
-      return FOTOS_POPUP_SITIO[parada.id];
-    }
-    return (
-      FOTOS_POPUP_CATEGORIA[parada && parada.categoria] ||
-      FOTOS_POPUP_CATEGORIA['Historia y Cultura']
-    );
+    return 'assets/img/cartago.jpg';
   }
 
   function crearContenidoPopup(parada, numero, origenUsuario, modoTransporte) {
@@ -207,6 +180,34 @@
         text: dom.formatearCOP(parada.precio) + ' · ' + dom.formatearDuracion(parada.duracion)
       })
     );
+
+    if (RVC.calificaciones && typeof RVC.calificaciones.obtenerResumen === 'function') {
+      const cal = RVC.calificaciones.obtenerResumen(parada);
+      if (cal.tieneCalificacion) {
+        const filaCal = dom.crearElemento('div', { className: 'mb-1' });
+        filaCal.appendChild(
+          dom.crearElemento('span', {
+            className: 'rvc-rating-pill',
+            text: '★ ' + cal.promedio.toFixed(1) + ' (' + cal.totalVotos + ' opiniones)'
+          })
+        );
+        box.appendChild(filaCal);
+      }
+    }
+
+    if (RVC.horariosEstado && typeof RVC.horariosEstado.evaluarEstadoHorario === 'function') {
+      const est = RVC.horariosEstado.evaluarEstadoHorario(parada);
+      if (est.conocido) {
+        const filaEstado = dom.crearElemento('div', { className: 'mb-1' });
+        filaEstado.appendChild(
+          dom.crearElemento('span', {
+            className: est.abierto ? 'rvc-badge-abierto' : 'rvc-badge-cerrado',
+            text: est.etiqueta + (est.detalle ? ' · ' + est.detalle : '')
+          })
+        );
+        box.appendChild(filaEstado);
+      }
+    }
 
     const acciones = dom.crearElemento('div', { className: 'd-flex flex-wrap gap-2 mt-1' });
 

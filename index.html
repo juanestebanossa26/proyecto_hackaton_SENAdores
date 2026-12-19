@@ -178,12 +178,18 @@
                     </div>
                   </div>
 
-                  <!-- Tarjetas visuales con fotografía real seleccionables de categorías -->
-                  <div class="mb-3">
-                    <span class="form-label rvc-label d-block mb-2">Elige tus intereses</span>
-                    <div class="d-flex flex-column gap-2">
+                  <!-- Desplegable de intereses seleccionables con foto -->
+                  <details class="rvc-intereses-collapse mb-3">
+                    <summary class="rvc-intereses-summary">
+                      <span class="rvc-label mb-0">Elige tus intereses</span>
+                      <span class="d-inline-flex align-items-center gap-2">
+                        <span id="interesesResumen" class="rvc-intereses-count">3 de 3</span>
+                        <span class="rvc-intereses-chevron" aria-hidden="true">▾</span>
+                      </span>
+                    </summary>
+                    <div class="rvc-intereses-body d-flex flex-column gap-2">
                       <label class="rvc-site-card" for="interes1">
-                        <img class="rvc-site-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Backstitch_hand_embroidery.jpg?width=300" alt="Bordado artesanal a mano" loading="lazy" referrerpolicy="no-referrer">
+                        <img class="rvc-site-img" src="assets/img/bordados.jpg" alt="Bordado artesanal a mano" loading="lazy">
                         <div class="flex-grow-1">
                           <div class="d-flex justify-content-between align-items-center">
                             <span class="rvc-site-title">Bordados y Artesanía</span>
@@ -194,7 +200,7 @@
                       </label>
 
                       <label class="rvc-site-card" for="interes2">
-                        <img class="rvc-site-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/A_small_cup_of_coffee.JPG?width=300" alt="Taza de café colombiano" loading="lazy" referrerpolicy="no-referrer">
+                        <img class="rvc-site-img" src="assets/img/cafe.jpg" alt="Taza de café colombiano" loading="lazy">
                         <div class="flex-grow-1">
                           <div class="d-flex justify-content-between align-items-center">
                             <span class="rvc-site-title">Café y Gastronomía</span>
@@ -205,16 +211,23 @@
                       </label>
 
                       <label class="rvc-site-card" for="interes3">
-                        <img class="rvc-site-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Casa_del_Virrey._Cartago,_Valle,_Colombia.JPG?width=300" alt="Casa del Virrey en Cartago" loading="lazy" referrerpolicy="no-referrer">
+                        <img class="rvc-site-img" src="assets/img/cartago.jpg" alt="Patrimonio colonial del Norte del Valle" loading="lazy">
                         <div class="flex-grow-1">
                           <div class="d-flex justify-content-between align-items-center">
                             <span class="rvc-site-title">Historia y Cultura</span>
                             <input class="form-check-input" type="checkbox" name="interes" id="interes3" value="Historia y Cultura" checked>
                           </div>
-                          <p class="rvc-site-desc mb-0">Catedral, Iglesia de Guadalupe y Casa del Virrey.</p>
+                          <p class="rvc-site-desc mb-0">Catedrales, plazas históricas y casas coloniales.</p>
                         </div>
                       </label>
                     </div>
+                  </details>
+
+                  <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" role="switch" id="soloAbiertosAhora">
+                    <label class="form-check-label small fw-semibold" for="soloAbiertosAhora">
+                      Solo incluir sitios abiertos ahora
+                    </label>
                   </div>
 
                   <div class="d-grid gap-2">
@@ -347,8 +360,12 @@
         <div class="col-12 col-lg-7">
           <div class="card rvc-card">
             <div class="card-body p-3 p-md-4">
-              <h2 class="h4 rvc-section-title mb-1">Inscribir mi negocio</h2>
-              <p class="text-muted small mb-3">Registra tu taller, café o restaurante con sus precios o menú.</p>
+              <div id="bannerEdicionNegocio" class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2 py-2 px-3 mb-3 d-none" role="status">
+                <span class="small mb-0">Editando: <strong id="bannerEdicionNombre"></strong></span>
+                <button type="button" id="btnCancelarEdicion" class="btn btn-sm btn-outline-dark">Cancelar edición</button>
+              </div>
+              <h2 id="tituloFormNegocio" class="h4 rvc-section-title mb-1">Inscribir mi negocio</h2>
+              <p class="text-muted small mb-3">Registra o actualiza tu taller, café o restaurante con sus precios o menú.</p>
 
               <form id="formNegocio" novalidate autocomplete="off">
                 <div class="row g-2 g-md-3 mb-3">
@@ -448,6 +465,21 @@
                   </div>
                 </div>
 
+                <!-- Mini-mapa para fijar la ubicación exacta del local -->
+                <div class="mb-3 rvc-mapa-registro-box">
+                  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <span class="form-label rvc-label mb-0">Ubicación exacta en el mapa (opcional)</span>
+                    <div class="d-flex gap-1">
+                      <button type="button" id="btnUbicacionNegocio" class="rvc-preset-btn">Usar GPS de mi local</button>
+                      <button type="button" id="btnLimpiarPinNegocio" class="rvc-preset-btn">Automática</button>
+                    </div>
+                  </div>
+                  <div id="mapaRegistroNegocio" aria-label="Mapa para seleccionar la ubicación exacta del negocio"></div>
+                  <div id="textoCoordsNegocio" class="rvc-coords-texto mt-2"></div>
+                  <input type="hidden" id="negLat" value="">
+                  <input type="hidden" id="negLng" value="">
+                </div>
+
                 <!-- Menú o lista de precios -->
                 <div class="mb-3">
                   <label for="negMenu" class="form-label rvc-label">Menú o lista de precios (opcional)</label>
@@ -503,7 +535,7 @@
         </div>
         <div class="modal-body pt-2">
           <p class="small mb-2">
-            Vas a retirar <strong id="modalEliminarNombre"></strong> del directorio local.
+            <span id="modalEliminarAccionTexto">Vas a retirar </span><strong id="modalEliminarNombre"></strong>.
           </p>
           <p id="modalEliminarAyuda" class="small text-muted mb-3"></p>
           <div class="mb-2">
@@ -524,19 +556,60 @@
     </div>
   </div>
 
+  <!-- Modal para calificar un sitio o negocio -->
+  <div class="modal fade" id="modalCalificarSitio" tabindex="-1" aria-labelledby="modalCalificarTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rvc-card">
+        <div class="modal-header border-0 pb-1">
+          <div>
+            <h3 class="modal-title h5 rvc-section-title mb-0" id="modalCalificarTitulo">Calificar lugar</h3>
+            <p id="modalCalificarSubtitulo" class="small text-muted mb-0"></p>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body pt-2">
+          <p class="fw-semibold mb-2" id="modalCalificarNombre"></p>
+          <div id="modalCalificarEstrellas" class="rvc-stars-picker mb-2" role="radiogroup" aria-label="Calificación de 1 a 5 estrellas">
+            <button type="button" class="rvc-star-btn" data-star="1" role="radio" aria-checked="false" aria-label="1 estrella">★</button>
+            <button type="button" class="rvc-star-btn" data-star="2" role="radio" aria-checked="false" aria-label="2 estrellas">★</button>
+            <button type="button" class="rvc-star-btn" data-star="3" role="radio" aria-checked="false" aria-label="3 estrellas">★</button>
+            <button type="button" class="rvc-star-btn" data-star="4" role="radio" aria-checked="false" aria-label="4 estrellas">★</button>
+            <button type="button" class="rvc-star-btn" data-star="5" role="radio" aria-checked="false" aria-label="5 estrellas">★</button>
+          </div>
+          <p id="modalCalificarEtiqueta" class="small fw-semibold text-muted mb-3">Toca una estrella para calificar</p>
+          <div class="mb-2">
+            <label for="inputComentarioCalificacion" class="form-label rvc-label">Comentario corto (opcional)</label>
+            <textarea id="inputComentarioCalificacion" class="form-control" rows="2" maxlength="160" placeholder="Ej: Excelente atención y café recién colado"></textarea>
+          </div>
+          <div id="modalCalificarError" class="alert alert-danger py-2 px-3 small mb-0 d-none" role="alert"></div>
+        </div>
+        <div class="modal-footer border-0 pt-1">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" id="btnGuardarCalificacion" class="btn btn-sm rvc-btn-terracota fw-semibold">
+            Guardar calificación
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous" defer></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous" defer></script>
   <script src="js/config.js" defer></script>
   <script src="js/utils/dom.js" defer></script>
   <script src="js/utils/seguridad.js" defer></script>
+  <script src="js/utils/horariosEstado.js" defer></script>
   <script src="js/utils/validacion.js" defer></script>
   <script src="js/utils/share.js" defer></script>
   <script src="js/services/storage.js" defer></script>
   <script src="js/services/rutasStorage.js" defer></script>
+  <script src="js/services/calificaciones.js" defer></script>
   <script src="js/services/navegacion.js" defer></script>
   <script src="js/ui/alertas.js" defer></script>
   <script src="js/ui/controles.js" defer></script>
   <script src="js/ui/horario.js" defer></script>
+  <script src="js/ui/mapaRegistro.js" defer></script>
+  <script src="js/ui/calificarModal.js" defer></script>
   <script src="js/ui/checklist.js" defer></script>
   <script src="js/ui/indicaciones.js" defer></script>
   <script src="js/ui/mapa.js" defer></script>

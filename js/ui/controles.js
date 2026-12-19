@@ -84,8 +84,30 @@
     });
   }
 
+  function inicializarResumenIntereses() {
+    const checks = document.querySelectorAll('input[name="interes"]');
+    const resumen = document.getElementById('interesesResumen');
+    if (!checks.length || !resumen) return;
+
+    const total = checks.length;
+    const actualizar = function () {
+      let activos = 0;
+      checks.forEach(function (c) {
+        if (c.checked) activos += 1;
+      });
+      resumen.textContent = activos === 0 ? 'Ninguno' : activos + ' de ' + total;
+      resumen.classList.toggle('is-vacio', activos === 0);
+    };
+
+    checks.forEach(function (c) {
+      c.addEventListener('change', actualizar);
+    });
+    actualizar();
+  }
+
   function init() {
     inicializarSliders();
+    inicializarResumenIntereses();
     sincronizarNavegacionVistas();
   }
 

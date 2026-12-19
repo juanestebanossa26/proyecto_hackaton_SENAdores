@@ -65,13 +65,53 @@
     return encontrados.length ? MUNICIPIOS[encontrados[0]] : MUNICIPIOS.Cartago;
   }
 
+  const FOTOS_MUNICIPIO = Object.freeze({
+    Cartago: 'assets/img/cartago.jpg',
+    Alcala: 'assets/img/alcala.jpg',
+    Ansermanuevo: 'assets/img/ansermanuevo.jpg',
+    Obando: 'assets/img/obando.jpg',
+    Ulloa: 'assets/img/ulloa.jpg'
+  });
+
+  const FOTOS_CATEGORIA = Object.freeze({
+    'Bordados y Artesanía': 'assets/img/bordados.jpg',
+    'Café y Gastronomía': 'assets/img/cafe.jpg',
+    'Historia y Cultura': 'assets/img/cartago.jpg'
+  });
+
+  function obtenerFotoLocal(lugar) {
+    if (lugar && lugar.menuArchivoData && /^data:image\//i.test(lugar.menuArchivoData)) {
+      return lugar.menuArchivoData;
+    }
+    if (
+      lugar &&
+      lugar.foto &&
+      /^(assets\/img\/[a-z0-9._-]+|https:\/\/|data:image\/)/i.test(lugar.foto)
+    ) {
+      return lugar.foto;
+    }
+    if (lugar && lugar.categoria === 'Historia y Cultura') {
+      const mun = obtenerMunicipioConfig(lugar.municipio).id;
+      if (FOTOS_MUNICIPIO[mun]) return FOTOS_MUNICIPIO[mun];
+    }
+    if (lugar && FOTOS_CATEGORIA[lugar.categoria]) {
+      return FOTOS_CATEGORIA[lugar.categoria];
+    }
+    const munId = obtenerMunicipioConfig(lugar && lugar.municipio).id;
+    return FOTOS_MUNICIPIO[munId] || FOTOS_MUNICIPIO.Cartago;
+  }
+
   RVC.config = Object.freeze({
     STORAGE_KEY: 'negociosCartago',
     RUTAS_STORAGE_KEY: 'rutasGuardadasRVC',
     PROGRESO_STORAGE_KEY: 'progresoRutasRVC',
+    CALIFICACIONES_STORAGE_KEY: 'calificacionesRVC',
     MUNICIPIO_DEFECTO: 'Cartago',
     MUNICIPIOS: MUNICIPIOS,
+    FOTOS_MUNICIPIO: FOTOS_MUNICIPIO,
+    FOTOS_CATEGORIA: FOTOS_CATEGORIA,
     obtenerMunicipioConfig: obtenerMunicipioConfig,
+    obtenerFotoLocal: obtenerFotoLocal,
     CARTAGO_CENTRO: Object.freeze({
       lat: 4.7464,
       lng: -75.9117,

@@ -27,6 +27,7 @@
   function sanitizarUrlMedia(url) {
     const str = String(url || '').trim();
     if (!str) return '';
+    if (/^assets\/img\/[a-z0-9._-]+$/i.test(str)) return str;
     if (/^https:\/\//i.test(str)) return str;
     if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(str)) return str;
     if (/^data:application\/pdf;base64,/i.test(str)) return str;
@@ -60,6 +61,9 @@
       precio: Number.isFinite(Number(precio)) ? Number(precio) : null,
       duracion: Number.isFinite(Number(duracion)) ? Number(duracion) : null,
       horario: String(item.horario || 'Horario por confirmar').trim(),
+      horarioDias: Array.isArray(item.horarioDias) ? item.horarioDias : null,
+      horaAbre: typeof item.horaAbre === 'string' ? item.horaAbre : '',
+      horaCierra: typeof item.horaCierra === 'string' ? item.horaCierra : '',
       whatsapp: String(item.whatsapp || item.telefono || '').trim(),
       descripcion: String(item.descripcion || '').trim(),
       foto: sanitizarUrlMedia(item.foto),
@@ -68,6 +72,8 @@
       menuArchivoData: sanitizarUrlMedia(item.menuArchivoData),
       lat: Number.isFinite(lat) ? lat : null,
       lng: Number.isFinite(lng) ? lng : null,
+      ratingBase: Number.isFinite(Number(item.ratingBase)) ? Number(item.ratingBase) : 0,
+      votosBase: Number.isFinite(Number(item.votosBase)) ? Number(item.votosBase) : 0,
       esManual: Boolean(esManual || item.esPropio || item.manual),
       protegidoConPin: Boolean(item.pinHash && item.pinSalt)
     };
@@ -140,6 +146,62 @@
     return { ok: true, eliminado: eliminado, totalLocales: restantes.length };
   }
 
+  function normalizarClaveTexto(valor) {
+    return String(valor == null ? '' : valor)
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function claveNombreMunicipio(item) {
+    const mun = obtenerMunicipioInfo(item && item.municipio).id.toLowerCase();
+    return mun + '|' + normalizarClaveTexto(item && item.nombre);
+  }
+
+  function obtenerNegocioLocalPorId(idNegocio) {
+    const idObjetivo = String(idNegocio || '');
+    if (!idObjetivo) return null;
+    const locales = leerNegociosLocales();
+    const encontrado = locales.find(function (item) {
+      return String(item.id || '') === idObjetivo;
+    });
+    return encontrado ? Object.assign({}, encontrado) : null;
+  }
+
+  function actualizarNegocioLocal(idNegocio, cambios) {
+    const idObjetivo = String(idNegocio || '');
+    if (!idObjetivo || !cambios) {
+      return { ok: false, error: 'Datos de negocio inválidos.' };
+    }
+
+    const actuales = leerNegociosLocales();
+    let actualizado = null;
+    const nuevaLista = actuales.map(function (item) {
+      if (String(item.id || '') !== idObjetivo) return item;
+      actualizado = Object.assign({}, item, cambios, {
+        id: item.id,
+        esPropio: true,
+        creadoEn: item.creadoEn || new Date().toISOString(),
+        actualizadoEn: new Date().toISOString()
+      });
+      return actualizado;
+    });
+
+    if (!actualizado) {
+      return { ok: false, error: 'No se encontró el negocio para actualizar.' };
+    }
+
+    const resultado = persistirNegociosLocales(nuevaLista);
+    if (!resultado.ok) {
+      return { ok: false, error: resultado.error };
+    }
+
+    return { ok: true, negocio: actualizado, totalLocales: nuevaLista.length };
+  }
+
   function obtenerClaveDeduplicacion(item) {
     if (item.id !== undefined && item.id !== null && String(item.id).trim() !== '') {
       return 'id:' + String(item.id).trim();
@@ -175,6 +237,7 @@
     }
 
     const vistos = new Set();
+    const vistosNombre = new Set();
     const combinados = [];
 
     locales
@@ -182,8 +245,10 @@
       .reverse()
       .forEach(function (item) {
         const clave = obtenerClaveDeduplicacion(item);
-        if (!vistos.has(clave)) {
+        const claveNom = claveNombreMunicipio(item);
+        if (!vistos.has(clave) && !vistosNombre.has(claveNom)) {
           vistos.add(clave);
+          vistosNombre.add(claveNom);
           combinados.push(normalizarRegistro(item, true));
         }
       });
@@ -191,8 +256,10 @@
     if (Array.isArray(lugaresExternos)) {
       lugaresExternos.forEach(function (item) {
         const clave = obtenerClaveDeduplicacion(item);
-        if (!vistos.has(clave)) {
+        const claveNom = claveNombreMunicipio(item);
+        if (!vistos.has(clave) && !vistosNombre.has(claveNom)) {
           vistos.add(clave);
+          vistosNombre.add(claveNom);
           const esManual = idsLocales.has(String(item.id || '')) || Boolean(item.esPropio);
           combinados.push(normalizarRegistro(item, esManual));
         }
@@ -240,8 +307,11 @@
   RVC.storage = Object.freeze({
     leerNegociosLocales: leerNegociosLocales,
     guardarNegocioLocal: guardarNegocioLocal,
+    actualizarNegocioLocal: actualizarNegocioLocal,
+    obtenerNegocioLocalPorId: obtenerNegocioLocalPorId,
     eliminarNegocioLocal: eliminarNegocioLocal,
     obtenerCredencialesNegocio: obtenerCredencialesNegocio,
-    obtenerDirectorioNegocios: obtenerDirectorioNegocios
+    obtenerDirectorioNegocios: obtenerDirectorioNegocios,
+    claveNombreMunicipio: claveNombreMunicipio
   });
 })(window);

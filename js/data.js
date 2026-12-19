@@ -15,7 +15,9 @@
       whatsapp: '573104521001',
       lat: 4.7476,
       lng: -75.9125,
-      foto: 'https://commons.wikimedia.org/wiki/Special:FilePath/Casa_del_Virrey._Cartago,_Valle,_Colombia.JPG?width=600',
+      foto: 'assets/img/cartago.jpg',
+      ratingBase: 4.9,
+      votosBase: 48,
       descripcion: 'Joya arquitectónica colonial del siglo XVIII y centro cultural emblema de Cartago.'
     },
     {
@@ -30,6 +32,8 @@
       whatsapp: '573128402002',
       lat: 4.7462,
       lng: -75.9106,
+      ratingBase: 4.8,
+      votosBase: 36,
       descripcion: 'Demostración en vivo de calado y bordado a mano por maestras artesanas locales.'
     },
     {
@@ -44,6 +48,8 @@
       whatsapp: '573156203003',
       lat: 4.7468,
       lng: -75.9119,
+      ratingBase: 4.7,
+      votosBase: 41,
       descripcion: 'Métodos filtrados de café del Norte del Valle acompañados de amasijos artesanales.'
     },
     {
@@ -58,7 +64,9 @@
       whatsapp: '573113004004',
       lat: 4.7453,
       lng: -75.9128,
-      foto: 'https://commons.wikimedia.org/wiki/Special:FilePath/Catedral_de_Cartago.JPG?width=600',
+      foto: 'assets/img/cartago.jpg',
+      ratingBase: 4.8,
+      votosBase: 52,
       descripcion: 'Templo neoclásico único en Colombia por su torre separada inspirada en San Pedro.'
     },
     {
@@ -73,6 +81,8 @@
       whatsapp: '573169105005',
       lat: 4.7484,
       lng: -75.9089,
+      ratingBase: 4.6,
+      votosBase: 22,
       descripcion: 'Prendas contemporáneas intervenidas con bordado cartagüeño y taller exprés.'
     },
     {
@@ -87,6 +97,8 @@
       whatsapp: '573187406006',
       lat: 4.7501,
       lng: -75.9144,
+      ratingBase: 4.5,
+      votosBase: 29,
       descripcion: 'Recorrido junto al río La Vieja con sabores típicos, cholados y música local.'
     },
     {
@@ -101,7 +113,9 @@
       whatsapp: '573105507007',
       lat: 4.7429,
       lng: -75.9154,
-      foto: 'https://commons.wikimedia.org/wiki/Special:FilePath/Iglesia_de_Nuestra_Se%C3%B1ora_de_Guadalupe_1.JPG?width=600',
+      foto: 'assets/img/cartago.jpg',
+      ratingBase: 4.7,
+      votosBase: 31,
       descripcion: 'Iglesia patrimonial de fachada en ladrillo y gran valor histórico para el municipio.'
     },
 
@@ -118,6 +132,9 @@
       whatsapp: '573142008001',
       lat: 4.6749,
       lng: -75.7826,
+      foto: 'assets/img/alcala.jpg',
+      ratingBase: 4.8,
+      votosBase: 34,
       descripcion: 'Corazón arquitectónico paisa-valluno rodeado de balcones coloridos y historia cafetera.'
     },
     {
@@ -132,6 +149,8 @@
       whatsapp: '573142008002',
       lat: 4.6761,
       lng: -75.7809,
+      ratingBase: 4.9,
+      votosBase: 27,
       descripcion: 'Catación de microlotes locales con vista panorámica hacia las montañas cafeteras.'
     },
     {
@@ -146,6 +165,8 @@
       whatsapp: '573142008003',
       lat: 4.6736,
       lng: -75.7841,
+      ratingBase: 4.6,
+      votosBase: 19,
       descripcion: 'Artesanías talladas en guadua, tejeduría y recuerdos hechos por familias locales.'
     },
     {
@@ -160,6 +181,8 @@
       whatsapp: '573142008004',
       lat: 4.6754,
       lng: -75.7834,
+      ratingBase: 4.7,
+      votosBase: 24,
       descripcion: 'Cocina tradicional del Paisaje Cultural Cafetero con ingredientes de fincas vecinas.'
     },
 
@@ -176,6 +199,8 @@
       whatsapp: '573135009001',
       lat: 4.7975,
       lng: -75.9943,
+      ratingBase: 4.9,
+      votosBase: 33,
       descripcion: 'Cuna del calado a mano con exposición de piezas patrimoniales y venta directa.'
     },
     {
@@ -190,6 +215,9 @@
       whatsapp: '573135009002',
       lat: 4.7968,
       lng: -75.9951,
+      foto: 'assets/img/ansermanuevo.jpg',
+      ratingBase: 4.6,
+      votosBase: 21,
       descripcion: 'Recorrido patrimonial por el centro fundacional y relatos de la colonización.'
     },
     {
@@ -204,6 +232,8 @@
       whatsapp: '573135009003',
       lat: 4.7991,
       lng: -75.9932,
+      ratingBase: 4.8,
+      votosBase: 28,
       descripcion: 'Café de especialidad cultivado en la cordillera occidental con repostería casera.'
     },
     {
@@ -218,6 +248,8 @@
       whatsapp: '573135009004',
       lat: 4.7959,
       lng: -75.9964,
+      ratingBase: 4.7,
+      votosBase: 18,
       descripcion: 'Asociación de mujeres artesanas dedicadas al bordado fino y mantelería.'
     },
 
@@ -234,6 +266,9 @@
       whatsapp: '573174007001',
       lat: 4.5766,
       lng: -75.9740,
+      foto: 'assets/img/obando.jpg',
+      ratingBase: 4.6,
+      votosBase: 25,
       descripcion: 'Punto de encuentro tradicional con historia republicana y arquitectura típica.'
     },
     {
@@ -248,6 +283,8 @@
       whatsapp: '573174007002',
       lat: 4.5778,
       lng: -75.9731,
+      ratingBase: 4.9,
+      votosBase: 39,
       descripcion: 'Manjar blanco, pandebonos recién horneados y gastronomía tradicional del norte valluno.'
     },
     {
@@ -262,6 +299,8 @@
       whatsapp: '573174007003',
       lat: 4.5754,
       lng: -75.9752,
+      ratingBase: 4.7,
+      votosBase: 17,
       descripcion: 'Talabartería artesanal y tejidos tradicionales elaborados a mano.'
     },
     {
@@ -276,6 +315,8 @@
       whatsapp: '573174007004',
       lat: 4.5761,
       lng: -75.9746,
+      ratingBase: 4.5,
+      votosBase: 20,
       descripcion: 'Bebidas frías y calientes a base de café de veredas cercanas en ambiente familiar.'
     },
 
@@ -292,6 +333,9 @@
       whatsapp: '573196006001',
       lat: 4.7071,
       lng: -75.7418,
+      foto: 'assets/img/ulloa.jpg',
+      ratingBase: 4.7,
+      votosBase: 26,
       descripcion: 'Recorrido apacible entre arquitectura cafetera tradicional y jardines comunitarios.'
     },
     {
@@ -306,6 +350,9 @@
       whatsapp: '573196006002',
       lat: 4.7088,
       lng: -75.7402,
+      foto: 'assets/img/ulloa.jpg',
+      ratingBase: 4.9,
+      votosBase: 44,
       descripcion: 'Del grano a la taza: recorrido corto por cafetal con degustación guiada.'
     },
     {
@@ -320,6 +367,8 @@
       whatsapp: '573196006003',
       lat: 4.7062,
       lng: -75.7427,
+      ratingBase: 4.6,
+      votosBase: 16,
       descripcion: 'Accesorios en semillas naturales, bordado y piezas hechas por emprendedores rurales.'
     },
     {
@@ -334,6 +383,8 @@
       whatsapp: '573196006004',
       lat: 4.7076,
       lng: -75.7423,
+      ratingBase: 4.8,
+      votosBase: 23,
       descripcion: 'Archivo fotográfico, música de cuerdas y relatos del Paisaje Cultural Cafetero.'
     }
   ]);
@@ -368,14 +419,11 @@
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
         .trim()
         .replace(/\s+/g, ' ');
     }
-    return normalizarMunicipio(lugar.municipio || 'Cartago').toLowerCase() +
-      '|' +
-      norm(lugar.nombre) +
-      '|' +
-      norm(lugar.barrio);
+    return normalizarMunicipio(lugar.municipio || 'Cartago').toLowerCase() + '|' + norm(lugar.nombre);
   }
 
   /**

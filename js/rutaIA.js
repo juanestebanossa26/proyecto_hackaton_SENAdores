@@ -115,6 +115,7 @@
     const tiempoEl = document.getElementById('tiempo');
     const presupuestoRangoEl = document.getElementById('presupuestoRango');
     const checks = document.querySelectorAll('input[name="interes"]:checked');
+    const soloAbiertosEl = document.getElementById('soloAbiertosAhora');
 
     const municipioId =
       (selectMunicipio && selectMunicipio.value) ||
@@ -130,7 +131,8 @@
       municipioId: municipioId,
       tiempoDisponible: tiempoDisponible,
       presupuestoMax: presupuestoMax,
-      intereses: intereses
+      intereses: intereses,
+      soloAbiertos: Boolean(soloAbiertosEl && soloAbiertosEl.checked)
     };
   }
 
@@ -160,10 +162,29 @@
       candidatos = todos.slice();
     }
 
+    if (
+      filtros.soloAbiertos &&
+      RVC.horariosEstado &&
+      typeof RVC.horariosEstado.evaluarEstadoHorario === 'function'
+    ) {
+      candidatos = candidatos.filter(function (lugar) {
+        const est = RVC.horariosEstado.evaluarEstadoHorario(lugar);
+        return !est.conocido || est.abierto;
+      });
+      if (!candidatos.length) {
+        return null;
+      }
+    }
+
     const ordenados = candidatos.slice().sort(function (a, b) {
       const pesoPropioA = a.esPropio ? 1 : 0;
       const pesoPropioB = b.esPropio ? 1 : 0;
       if (pesoPropioA !== pesoPropioB) return pesoPropioB - pesoPropioA;
+      if (RVC.calificaciones && typeof RVC.calificaciones.obtenerResumen === 'function') {
+        const ra = RVC.calificaciones.obtenerResumen(a).promedio;
+        const rb = RVC.calificaciones.obtenerResumen(b).promedio;
+        if (rb !== ra) return rb - ra;
+      }
       return (Number(a.precio) || 0) - (Number(b.precio) || 0);
     });
 
@@ -249,9 +270,14 @@
         precio: Number(lugar.precio) || 0,
         duracion: duracion,
         horario: lugar.horario || 'Horario por confirmar',
+        horarioDias: Array.isArray(lugar.horarioDias) ? lugar.horarioDias : null,
+        horaAbre: lugar.horaAbre || '',
+        horaCierra: lugar.horaCierra || '',
         whatsapp: lugar.whatsapp || '',
         foto: lugar.foto || '',
         menuArchivoData: lugar.menuArchivoData || '',
+        ratingBase: Number(lugar.ratingBase) || 0,
+        votosBase: Number(lugar.votosBase) || 0,
         lat: Number(lugar.lat),
         lng: Number(lugar.lng),
         esPropio: Boolean(lugar.esPropio),
@@ -478,6 +504,29 @@
           })
         );
       }
+      if (RVC.calificaciones && typeof RVC.calificaciones.obtenerResumen === 'function') {
+        const cal = RVC.calificaciones.obtenerResumen(parada);
+        if (cal.tieneCalificacion) {
+          badges.appendChild(
+            dom.crearElemento('span', {
+              className: 'rvc-rating-pill',
+              text: '★ ' + cal.promedio.toFixed(1) + ' (' + cal.totalVotos + ')'
+            })
+          );
+        }
+      }
+      if (RVC.horariosEstado && typeof RVC.horariosEstado.evaluarEstadoHorario === 'function') {
+        const est = RVC.horariosEstado.evaluarEstadoHorario(parada);
+        if (est.conocido) {
+          badges.appendChild(
+            dom.crearElemento('span', {
+              className: est.abierto ? 'rvc-badge-abierto' : 'rvc-badge-cerrado',
+              text: est.etiqueta,
+              attrs: { title: est.detalle || parada.horario }
+            })
+          );
+        }
+      }
 
       header.appendChild(badges);
 
@@ -538,6 +587,22 @@
             })
           );
         }
+      }
+
+      if (RVC.calificarModal) {
+        const miVoto =
+          RVC.calificaciones && typeof RVC.calificaciones.obtenerMiVoto === 'function'
+            ? RVC.calificaciones.obtenerMiVoto(parada.id)
+            : null;
+        const btnCalificar = dom.crearElemento('button', {
+          className: 'btn btn-sm rvc-btn-calificar',
+          text: miVoto ? 'Tu nota: ' + miVoto.estrellas + '★' : 'Calificar ★',
+          attrs: { type: 'button' }
+        });
+        btnCalificar.addEventListener('click', function () {
+          RVC.calificarModal.abrir(parada);
+        });
+        pie.appendChild(btnCalificar);
       }
 
       const urlWa = dom.construirUrlWhatsapp(parada.whatsapp, parada.nombre);
@@ -752,35 +817,11 @@
     }, 320);
   }
 
-  const FOTOS_SITIO = Object.freeze({
-    'cat-casa-virrey':
-      'https://commons.wikimedia.org/wiki/Special:FilePath/Casa_del_Virrey._Cartago,_Valle,_Colombia.JPG?width=300',
-    'cat-catedral-carmen':
-      'https://commons.wikimedia.org/wiki/Special:FilePath/Catedral_de_Cartago.JPG?width=300',
-    'cat-iglesia-guadalupe':
-      'https://commons.wikimedia.org/wiki/Special:FilePath/Iglesia_de_Nuestra_Se%C3%B1ora_de_Guadalupe_1.JPG?width=300'
-  });
-
-  const FOTOS_CAT_FALLBACK = Object.freeze({
-    'Bordados y Artesanía':
-      'https://commons.wikimedia.org/wiki/Special:FilePath/Backstitch_hand_embroidery.jpg?width=300',
-    'Café y Gastronomía':
-      'https://commons.wikimedia.org/wiki/Special:FilePath/A_small_cup_of_coffee.JPG?width=300',
-    'Historia y Cultura':
-      'https://commons.wikimedia.org/wiki/Special:FilePath/Casa_del_Virrey._Cartago,_Valle,_Colombia.JPG?width=300'
-  });
-
   function obtenerFotoSitio(lugar) {
-    if (lugar && lugar.menuArchivoData && /^data:image\//i.test(lugar.menuArchivoData)) {
-      return lugar.menuArchivoData;
+    if (RVC.config && typeof RVC.config.obtenerFotoLocal === 'function') {
+      return RVC.config.obtenerFotoLocal(lugar);
     }
-    if (lugar && lugar.foto && /^(https:\/\/|data:image\/)/i.test(lugar.foto)) {
-      return lugar.foto;
-    }
-    if (lugar && lugar.id && FOTOS_SITIO[lugar.id]) {
-      return FOTOS_SITIO[lugar.id];
-    }
-    return FOTOS_CAT_FALLBACK[lugar && lugar.categoria] || FOTOS_CAT_FALLBACK['Historia y Cultura'];
+    return 'assets/img/cartago.jpg';
   }
 
   function renderizarSitiosPersonalizados(municipioId) {
@@ -1104,6 +1145,12 @@
     global.addEventListener('rvc:negocios-actualizados', function () {
       const sel = document.getElementById('municipio');
       renderizarSitiosPersonalizados(sel ? sel.value : 'Cartago');
+    });
+
+    global.addEventListener('rvc:calificaciones-actualizadas', function () {
+      if (rutaActiva) {
+        renderizarItinerario(rutaActiva);
+      }
     });
 
     if (RVC.mapa) {

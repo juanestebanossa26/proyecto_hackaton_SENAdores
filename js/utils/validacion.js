@@ -41,7 +41,8 @@
     return 'neg-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
   }
 
-  function validarFormularioNegocio(campos) {
+  function validarFormularioNegocio(campos, opciones) {
+    const opts = opciones || {};
     const limites = (RVC.config && RVC.config.LIMITES) || {
       nombreMax: 80,
       barrioMax: 60,
@@ -146,9 +147,12 @@
       camposInvalidos.push(campos.whatsapp);
     }
 
-    if (campos.pin && !/^\d{4,6}$/.test(pinRaw || '')) {
-      errores.push('Define un PIN de propietario de 4 a 6 dígitos para proteger tu negocio.');
-      camposInvalidos.push(campos.pin);
+    if (campos.pin) {
+      const requierePin = !opts.pinOpcional;
+      if ((requierePin && !/^\d{4,6}$/.test(pinRaw || '')) || (!requierePin && pinRaw && !/^\d{4,6}$/.test(pinRaw))) {
+        errores.push('Define un PIN de propietario de 4 a 6 dígitos para proteger tu negocio.');
+        camposInvalidos.push(campos.pin);
+      }
     }
 
     if (errores.length > 0) {
@@ -159,28 +163,61 @@
       };
     }
 
-    const coords = generarCoordenadasMunicipio(municipioCfg.id);
+    let coords = generarCoordenadasMunicipio(municipioCfg.id);
+    let ubicacionExacta = false;
+    if (campos.lat && campos.lng && campos.lat.value && campos.lng.value) {
+      const latNum = Number(campos.lat.value);
+      const lngNum = Number(campos.lng.value);
+      if (
+        Number.isFinite(latNum) &&
+        Number.isFinite(lngNum) &&
+        latNum >= -90 &&
+        latNum <= 90 &&
+        lngNum >= -180 &&
+        lngNum <= 180
+      ) {
+        coords = {
+          lat: Number(latNum.toFixed(6)),
+          lng: Number(lngNum.toFixed(6))
+        };
+        ubicacionExacta = true;
+      }
+    }
+
+    const estadoHorario =
+      RVC.horario && typeof RVC.horario.obtenerEstado === 'function'
+        ? RVC.horario.obtenerEstado()
+        : null;
+
+    const negocio = {
+      id: generarIdNegocio(),
+      municipio: municipioCfg.id,
+      nombre: nombre,
+      categoria: categoria,
+      barrio: barrio,
+      precio: Math.round(precio),
+      duracion: Math.round(duracion),
+      horario: horario,
+      whatsapp: whatsapp,
+      lat: coords.lat,
+      lng: coords.lng,
+      ubicacionExacta: ubicacionExacta,
+      esPropio: true,
+      creadoEn: new Date().toISOString()
+    };
+
+    if (estadoHorario && estadoHorario.dias.length && estadoHorario.horaAbre && estadoHorario.horaCierra) {
+      negocio.horarioDias = estadoHorario.dias;
+      negocio.horaAbre = estadoHorario.horaAbre;
+      negocio.horaCierra = estadoHorario.horaCierra;
+    }
 
     return {
       valido: true,
       errores: [],
       camposInvalidos: [],
       pinPlano: pinRaw,
-      negocio: {
-        id: generarIdNegocio(),
-        municipio: municipioCfg.id,
-        nombre: nombre,
-        categoria: categoria,
-        barrio: barrio,
-        precio: Math.round(precio),
-        duracion: Math.round(duracion),
-        horario: horario,
-        whatsapp: whatsapp,
-        lat: coords.lat,
-        lng: coords.lng,
-        esPropio: true,
-        creadoEn: new Date().toISOString()
-      }
+      negocio: negocio
     };
   }
 
