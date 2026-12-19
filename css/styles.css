@@ -744,6 +744,167 @@ section[id] {
   color: var(--rvc-blanco);
 }
 
+/* DataGrid de Comercios (FASE 2) */
+.rvc-grid-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.85rem;
+}
+
+.rvc-grid-search-wrap {
+  flex: 1 1 220px;
+}
+
+.rvc-grid-select {
+  flex: 0 1 185px;
+}
+
+.rvc-grid-scroll {
+  max-height: 70vh;
+  overflow-y: auto;
+  border: 1px solid var(--rvc-borde);
+  border-radius: 0.9rem;
+  background-color: var(--rvc-blanco);
+}
+
+.rvc-grid-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.rvc-grid-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background-color: var(--rvc-beige);
+  color: var(--rvc-verde-oscuro);
+  font-weight: 700;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--rvc-borde);
+  white-space: nowrap;
+}
+
+.rvc-grid-sort-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.rvc-grid-sort-btn.is-active {
+  color: var(--rvc-terracota);
+}
+
+.rvc-grid-table tbody tr {
+  border-bottom: 1px solid var(--rvc-borde);
+  transition: background-color 0.15s ease;
+}
+
+.rvc-grid-table tbody tr:nth-child(even) {
+  background-color: var(--rvc-arena);
+}
+
+.rvc-grid-table tbody tr:hover {
+  background-color: var(--rvc-arena-hover);
+}
+
+.rvc-grid-table td {
+  padding: 0.65rem 0.75rem;
+  vertical-align: middle;
+}
+
+.rvc-grid-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.rvc-grid-empty {
+  text-align: center;
+  padding: 2rem 1rem;
+  background-color: var(--rvc-arena);
+  border: 1px dashed var(--rvc-borde);
+  border-radius: 0.9rem;
+}
+
+.rvc-grid-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+}
+
+.rvc-grid-pag-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.rvc-grid-pagesize {
+  width: auto;
+}
+
+@media (max-width: 767.98px) {
+  .rvc-grid-scroll {
+    max-height: none;
+    border: 0;
+    background: transparent;
+  }
+
+  .rvc-grid-table thead {
+    display: none;
+  }
+
+  .rvc-grid-table tbody tr {
+    display: block;
+    background-color: var(--rvc-blanco);
+    border: 1px solid var(--rvc-borde);
+    border-radius: 0.9rem;
+    padding: 0.6rem 0.85rem;
+    margin-bottom: 0.75rem;
+    box-shadow: var(--rvc-sombra-suave);
+  }
+
+  .rvc-grid-table tbody tr:nth-child(even) {
+    background-color: var(--rvc-blanco);
+  }
+
+  .rvc-grid-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.35rem 0;
+    border-bottom: 1px dashed var(--rvc-borde);
+    text-align: right;
+  }
+
+  .rvc-grid-table td:last-child {
+    border-bottom: 0;
+    padding-top: 0.5rem;
+    justify-content: flex-end;
+  }
+
+  .rvc-grid-table td::before {
+    content: attr(data-label);
+    font-weight: 700;
+    font-size: 0.78rem;
+    color: var(--rvc-verde-oscuro);
+    text-align: left;
+  }
+}
+
 /* Footer */
 .rvc-footer {
   background-color: var(--rvc-verde-oscuro);
