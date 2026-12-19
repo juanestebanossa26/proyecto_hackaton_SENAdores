@@ -167,7 +167,9 @@
       return;
     }
 
-    if (!alertaEl) {
+    clearTimeout(alertaTimer);
+
+    if (!(alertaEl && alertaEl.isConnected)) {
       alertaEl = document.createElement("div");
       alertaEl.setAttribute("role", "alert");
       lista.parentNode.insertBefore(alertaEl, lista);
@@ -177,9 +179,12 @@
     alertaEl.className = "alert mb-3 " + claseTipo;
     alertaEl.textContent = texto;
 
-    clearTimeout(alertaTimer);
+    const elActual = alertaEl;
     alertaTimer = setTimeout(function () {
-      if (alertaEl) alertaEl.classList.add("d-none");
+      alertaTimer = null;
+      if (alertaEl === elActual && elActual.isConnected) {
+        elActual.classList.add("d-none");
+      }
     }, 4000);
   }
 
