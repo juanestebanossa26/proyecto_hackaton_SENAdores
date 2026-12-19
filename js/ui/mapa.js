@@ -53,6 +53,11 @@
     return mapaInstancia;
   }
 
+  function limpiarRuta() {
+    if (capaRuta) capaRuta.clearLayers();
+    if (capaPasoActivo) capaPasoActivo.clearLayers();
+  }
+
   function centrarEnMunicipio(municipioId) {
     const mapa = asegurarMapa(municipioId);
     if (!mapa) return;
@@ -117,13 +122,76 @@
     }
   }
 
+  const FOTOS_POPUP_SITIO = Object.freeze({
+    'cat-casa-virrey':
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Casa_del_Virrey._Cartago,_Valle,_Colombia.JPG?width=400',
+    'cat-catedral-carmen':
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Catedral_de_Cartago.JPG?width=400',
+    'cat-iglesia-guadalupe':
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Iglesia_de_Nuestra_Se%C3%B1ora_de_Guadalupe_1.JPG?width=400'
+  });
+
+  const FOTOS_POPUP_CATEGORIA = Object.freeze({
+    'Bordados y Artesanía':
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Backstitch_hand_embroidery.jpg?width=400',
+    'Café y Gastronomía':
+      'https://commons.wikimedia.org/wiki/Special:FilePath/A_small_cup_of_coffee.JPG?width=400',
+    'Historia y Cultura':
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Casa_del_Virrey._Cartago,_Valle,_Colombia.JPG?width=400'
+  });
+
+  const EMOJIS_POPUP = Object.freeze({
+    'Bordados y Artesanía': '🧵',
+    'Café y Gastronomía': '☕',
+    'Historia y Cultura': '🏛️'
+  });
+
+  function obtenerFotoParada(parada) {
+    if (parada && parada.menuArchivoData && /^data:image\//i.test(parada.menuArchivoData)) {
+      return parada.menuArchivoData;
+    }
+    if (parada && parada.foto && /^(https:\/\/|data:image\/)/i.test(parada.foto)) {
+      return parada.foto;
+    }
+    if (parada && parada.id && FOTOS_POPUP_SITIO[parada.id]) {
+      return FOTOS_POPUP_SITIO[parada.id];
+    }
+    return (
+      FOTOS_POPUP_CATEGORIA[parada && parada.categoria] ||
+      FOTOS_POPUP_CATEGORIA['Historia y Cultura']
+    );
+  }
+
   function crearContenidoPopup(parada, numero, origenUsuario, modoTransporte) {
     const dom = RVC.dom;
     const box = dom.crearElemento('div', { className: 'rvc-popup' });
 
+    const media = dom.crearElemento('div', { className: 'rvc-popup-media mb-2' });
+    const img = dom.crearElemento('img', {
+      className: 'rvc-popup-img',
+      attrs: {
+        src: obtenerFotoParada(parada),
+        alt: parada.nombre,
+        loading: 'lazy',
+        referrerpolicy: 'no-referrer'
+      }
+    });
+    img.addEventListener('error', function () {
+      if (media.contains(img)) {
+        const fb = dom.crearElemento('div', {
+          className: 'rvc-popup-img-fallback',
+          text: EMOJIS_POPUP[parada.categoria] || '🌿',
+          attrs: { 'aria-hidden': 'true' }
+        });
+        media.replaceChild(fb, img);
+      }
+    });
+    media.appendChild(img);
+    box.appendChild(media);
+
     box.appendChild(
       dom.crearElemento('strong', {
-        className: 'd-block mb-1',
+        className: 'd-block mb-1 rvc-popup-title',
         text: numero + '. ' + parada.nombre
       })
     );
@@ -272,7 +340,10 @@
       });
 
       const marcador = global.L.marker(punto, { icon: icono });
-      marcador.bindPopup(crearContenidoPopup(parada, numero, origenUsuario, modoTransporte));
+      marcador.bindPopup(crearContenidoPopup(parada, numero, origenUsuario, modoTransporte), {
+        maxWidth: 260,
+        minWidth: 215
+      });
       marcador.addTo(capaRuta);
     });
 
@@ -329,6 +400,7 @@
   RVC.mapa = Object.freeze({
     asegurarMapa: asegurarMapa,
     centrarEnMunicipio: centrarEnMunicipio,
+    limpiarRuta: limpiarRuta,
     mostrarOrigenUsuario: mostrarOrigenUsuario,
     activarSeleccionOrigen: activarSeleccionOrigen,
     cancelarSeleccionOrigen: cancelarSeleccionOrigen,

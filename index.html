@@ -3,13 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ruta Viva Cartago — Turismo Cultural y Comercio Local</title>
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self';"
+  >
+  <title>Ruta Viva — Turismo Cultural y Comercio Local</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -17,7 +22,7 @@
   <!-- Navegación -->
   <nav class="navbar navbar-expand-lg sticky-top rvc-navbar">
     <div class="container">
-      <a class="navbar-brand rvc-brand" href="#">Ruta Viva <span class="rvc-brand-accent">Cartago</span></a>
+      <a class="navbar-brand rvc-brand" href="#">Ruta <span class="rvc-brand-accent">Viva</span></a>
       <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContenido" aria-controls="navbarContenido" aria-expanded="false" aria-label="Abrir menú de navegación">
         <span class="navbar-toggler-icon"></span>
       </button>
@@ -45,18 +50,13 @@
   <!-- Hero editorial -->
   <header class="rvc-hero text-white">
     <div class="container py-4 py-md-5">
-      <div class="row align-items-center justify-content-between g-3">
-        <div class="col-12 col-lg-8">
+      <div class="row align-items-center g-3">
+        <div class="col-12 col-lg-9">
           <p class="rvc-eyebrow mb-2">Norte del Valle · Colombia</p>
           <h1 class="rvc-hero-title mb-2">Camina entre bordados, historia y café</h1>
           <p class="rvc-hero-subtitle mb-0">
             Arma un recorrido con IA o elige tus propios sitios por talleres, iglesias y cafés locales.
           </p>
-        </div>
-        <div class="col-12 col-lg-4 d-flex flex-wrap gap-2 justify-content-lg-end">
-          <span class="rvc-pill-tag">Casa del Virrey</span>
-          <span class="rvc-pill-tag">Bordado Cartagüeño</span>
-          <span class="rvc-pill-tag">Café de Origen</span>
         </div>
       </div>
     </div>
@@ -91,10 +91,10 @@
   <main class="tab-content pb-5">
     <!-- Vista 1: Armar mi Ruta (IA o Personalizada) -->
     <section id="generador" class="tab-pane fade show active container py-3 py-md-4" role="tabpanel" aria-labelledby="tab-btn-generador">
-      <div class="row g-3 g-md-4">
+      <div class="row g-3 g-md-4 align-items-start">
         <!-- Panel de configuración -->
         <div class="col-12 col-lg-5">
-          <div class="card rvc-card h-100">
+          <div class="card rvc-card rvc-panel-sticky">
             <div class="card-body p-3 p-md-4">
               <!-- Municipio y modo transporte -->
               <div class="row g-2 mb-3">
@@ -144,7 +144,9 @@
 
               <div id="alertaRuta" aria-live="polite" class="mb-3"></div>
 
-              <div class="tab-content">
+              <div id="alertaComercios" aria-live="polite" class="mb-3"></div>
+
+          <div class="tab-content">
                 <!-- Sub-modo A: Ruta con IA -->
                 <div class="tab-pane fade show active" id="modoIA" role="tabpanel" aria-labelledby="modo-ia-tab">
                   <!-- Slider Tiempo -->
@@ -181,7 +183,7 @@
                     <span class="form-label rvc-label d-block mb-2">Elige tus intereses</span>
                     <div class="d-flex flex-column gap-2">
                       <label class="rvc-site-card" for="interes1">
-                        <img class="rvc-site-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Backstitch_hand_embroidery.jpg?width=300" alt="Bordado artesanal a mano" loading="lazy">
+                        <img class="rvc-site-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Backstitch_hand_embroidery.jpg?width=300" alt="Bordado artesanal a mano" loading="lazy" referrerpolicy="no-referrer">
                         <div class="flex-grow-1">
                           <div class="d-flex justify-content-between align-items-center">
                             <span class="rvc-site-title">Bordados y Artesanía</span>
@@ -192,7 +194,7 @@
                       </label>
 
                       <label class="rvc-site-card" for="interes2">
-                        <img class="rvc-site-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/A_small_cup_of_coffee.JPG?width=300" alt="Taza de café colombiano" loading="lazy">
+                        <img class="rvc-site-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/A_small_cup_of_coffee.JPG?width=300" alt="Taza de café colombiano" loading="lazy" referrerpolicy="no-referrer">
                         <div class="flex-grow-1">
                           <div class="d-flex justify-content-between align-items-center">
                             <span class="rvc-site-title">Café y Gastronomía</span>
@@ -203,7 +205,7 @@
                       </label>
 
                       <label class="rvc-site-card" for="interes3">
-                        <img class="rvc-site-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Casa_del_Virrey._Cartago,_Valle,_Colombia.JPG?width=300" alt="Casa del Virrey en Cartago" loading="lazy">
+                        <img class="rvc-site-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Casa_del_Virrey._Cartago,_Valle,_Colombia.JPG?width=300" alt="Casa del Virrey en Cartago" loading="lazy" referrerpolicy="no-referrer">
                         <div class="flex-grow-1">
                           <div class="d-flex justify-content-between align-items-center">
                             <span class="rvc-site-title">Historia y Cultura</span>
@@ -222,78 +224,12 @@
                   </div>
                 </div>
 
-                <!-- Sub-modo B: Ruta personalizada manual -->
+                <!-- Sub-modo B: Ruta personalizada manual (dinámica según municipio elegido) -->
                 <div class="tab-pane fade" id="modoPersonalizado" role="tabpanel" aria-labelledby="modo-manual-tab">
-                  <p class="text-muted small mb-2">
-                    Selecciona los sitios exactos de Cartago para armar tu propio recorrido:
+                  <p id="textoSitiosManuales" class="text-muted small mb-2">
+                    Selecciona los sitios exactos de Cartago para armar tu propio recorrido (incluye comercios inscritos):
                   </p>
-                  <div class="d-flex flex-column gap-2 mb-3">
-                    <label class="rvc-site-card" for="sitioVirrey">
-                      <img class="rvc-site-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Casa_del_Virrey._Cartago,_Valle,_Colombia.JPG?width=300" alt="Casa del Virrey en Cartago" loading="lazy">
-                      <div class="flex-grow-1">
-                        <div class="d-flex justify-content-between align-items-center">
-                          <span class="rvc-site-title">Casa del Virrey</span>
-                          <input class="form-check-input" type="checkbox" name="sitioManual" id="sitioVirrey" value="cat-casa-virrey" checked>
-                        </div>
-                        <p class="rvc-site-desc mb-0">Joya colonial del siglo XVIII · Desde $10.000.</p>
-                      </div>
-                    </label>
-
-                    <label class="rvc-site-card" for="sitioCatedral">
-                      <img class="rvc-site-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Catedral_de_Cartago.JPG?width=300" alt="Catedral Nuestra Señora del Carmen en Cartago" loading="lazy">
-                      <div class="flex-grow-1">
-                        <div class="d-flex justify-content-between align-items-center">
-                          <span class="rvc-site-title">Catedral Nuestra Señora del Carmen</span>
-                          <input class="form-check-input" type="checkbox" name="sitioManual" id="sitioCatedral" value="cat-catedral-carmen" checked>
-                        </div>
-                        <p class="rvc-site-desc mb-0">Templo neoclásico único en Colombia · Entrada libre.</p>
-                      </div>
-                    </label>
-
-                    <label class="rvc-site-card" for="sitioGuadalupe">
-                      <img class="rvc-site-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Iglesia_de_Nuestra_Se%C3%B1ora_de_Guadalupe_1.JPG?width=300" alt="Iglesia de Guadalupe en Cartago" loading="lazy">
-                      <div class="flex-grow-1">
-                        <div class="d-flex justify-content-between align-items-center">
-                          <span class="rvc-site-title">Iglesia de Guadalupe</span>
-                          <input class="form-check-input" type="checkbox" name="sitioManual" id="sitioGuadalupe" value="cat-iglesia-guadalupe">
-                        </div>
-                        <p class="rvc-site-desc mb-0">Templo tradicional en el barrio Guadalupe · Entrada libre.</p>
-                      </div>
-                    </label>
-
-                    <label class="rvc-site-card" for="sitioCafe">
-                      <img class="rvc-site-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/A_small_cup_of_coffee.JPG?width=300" alt="Café de especialidad en Cartago" loading="lazy">
-                      <div class="flex-grow-1">
-                        <div class="d-flex justify-content-between align-items-center">
-                          <span class="rvc-site-title">Café del Virrey · Tostión Local</span>
-                          <input class="form-check-input" type="checkbox" name="sitioManual" id="sitioCafe" value="cat-cafe-origen" checked>
-                        </div>
-                        <p class="rvc-site-desc mb-0">Métodos filtrados y amasijos · Desde $15.000.</p>
-                      </div>
-                    </label>
-
-                    <label class="rvc-site-card" for="sitioBordado">
-                      <img class="rvc-site-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Backstitch_hand_embroidery.jpg?width=300" alt="Taller de bordados en Cartago" loading="lazy">
-                      <div class="flex-grow-1">
-                        <div class="d-flex justify-content-between align-items-center">
-                          <span class="rvc-site-title">Taller Bordados Tradición Cartagüeña</span>
-                          <input class="form-check-input" type="checkbox" name="sitioManual" id="sitioBordado" value="cat-taller-bordado">
-                        </div>
-                        <p class="rvc-site-desc mb-0">Demostración en vivo de calado · Desde $25.000.</p>
-                      </div>
-                    </label>
-
-                    <label class="rvc-site-card" for="sitioIsleta">
-                      <img class="rvc-site-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Casa_del_Virrey_(2)._Cartago,_Valle,_Colombia.JPG?width=300" alt="Recorrido tradicional en Cartago" loading="lazy">
-                      <div class="flex-grow-1">
-                        <div class="d-flex justify-content-between align-items-center">
-                          <span class="rvc-site-title">Parque Lineal La Isleta y Cholados</span>
-                          <input class="form-check-input" type="checkbox" name="sitioManual" id="sitioIsleta" value="cat-parque-isleta">
-                        </div>
-                        <p class="rvc-site-desc mb-0">Paseo junto al río La Vieja · Desde $12.000.</p>
-                      </div>
-                    </label>
-                  </div>
+                  <div id="listaSitiosManuales" class="d-flex flex-column gap-2 mb-3"></div>
 
                   <div class="d-grid">
                     <button type="button" id="btnGenerarPersonalizada" class="btn rvc-btn-verde btn-lg py-3">
@@ -325,17 +261,39 @@
           </div>
         </div>
 
-        <!-- Mapa, indicaciones, impacto e itinerario -->
+        <!-- Mapa, impacto y resultados organizados en pestañas -->
         <div class="col-12 col-lg-7">
-          <div class="card rvc-card mb-3 mb-md-4">
+          <div class="card rvc-card mb-3">
             <div class="card-body p-2 p-md-3">
               <div id="mapaRuta"></div>
             </div>
           </div>
 
-          <div id="panelIndicaciones" class="mb-3"></div>
-          <div id="impactoEconomico" class="mb-3 mb-md-4" aria-live="polite"></div>
-          <div id="resultadoRuta" aria-live="polite"></div>
+          <div id="impactoEconomico" class="mb-3" aria-live="polite"></div>
+
+          <div id="bloqueResultadosRuta" class="d-none">
+            <ul class="nav nav-pills nav-fill rvc-mode-tabs p-1 mb-3" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="tab-itinerario-btn" data-bs-toggle="pill" data-bs-target="#paneItinerario" type="button" role="tab" aria-controls="paneItinerario" aria-selected="true">
+                  Itinerario y Checklist
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" id="tab-indicaciones-btn" data-bs-toggle="pill" data-bs-target="#paneIndicaciones" type="button" role="tab" aria-controls="paneIndicaciones" aria-selected="false">
+                  Indicaciones paso a paso
+                </button>
+              </li>
+            </ul>
+
+            <div class="tab-content">
+              <div class="tab-pane fade show active" id="paneItinerario" role="tabpanel" aria-labelledby="tab-itinerario-btn">
+                <div id="resultadoRuta" aria-live="polite"></div>
+              </div>
+              <div class="tab-pane fade" id="paneIndicaciones" role="tabpanel" aria-labelledby="tab-indicaciones-btn">
+                <div id="panelIndicaciones" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -369,6 +327,8 @@
             </div>
           </div>
 
+          <div id="alertaComercios" aria-live="polite" class="mb-3"></div>
+
           <div class="tab-content">
             <div class="tab-pane fade show active" id="vistaTablaComercios" role="tabpanel" aria-labelledby="subtab-tabla-btn">
               <div id="listaNegocios" aria-live="polite"></div>
@@ -386,82 +346,127 @@
       <div class="row justify-content-center">
         <div class="col-12 col-lg-7">
           <div class="card rvc-card">
-            <div class="card-body p-3 p-md-4" id="formNegocio">
+            <div class="card-body p-3 p-md-4">
               <h2 class="h4 rvc-section-title mb-1">Inscribir mi negocio</h2>
               <p class="text-muted small mb-3">Registra tu taller, café o restaurante con sus precios o menú.</p>
 
-              <div class="row g-2 g-md-3 mb-3">
-                <div class="col-12 col-sm-7">
-                  <label for="negNombre" class="form-label rvc-label">Nombre del negocio</label>
-                  <input type="text" id="negNombre" class="form-control" placeholder="Ej: Bordados Doña Marta">
+              <form id="formNegocio" novalidate autocomplete="off">
+                <div class="row g-2 g-md-3 mb-3">
+                  <div class="col-12 col-sm-7">
+                    <label for="negNombre" class="form-label rvc-label">Nombre del negocio</label>
+                    <input type="text" id="negNombre" class="form-control" maxlength="80" placeholder="Ej: Bordados Doña Marta" required>
+                  </div>
+                  <div class="col-12 col-sm-5">
+                    <label for="negMunicipio" class="form-label rvc-label">Municipio</label>
+                    <select id="negMunicipio" class="form-select" required>
+                      <option value="Cartago" selected>Cartago</option>
+                      <option value="Alcala">Alcalá</option>
+                      <option value="Ansermanuevo">Ansermanuevo</option>
+                      <option value="Obando">Obando</option>
+                      <option value="Ulloa">Ulloa</option>
+                    </select>
+                  </div>
                 </div>
-                <div class="col-12 col-sm-5">
-                  <label for="negMunicipio" class="form-label rvc-label">Municipio</label>
-                  <select id="negMunicipio" class="form-select">
-                    <option value="Cartago" selected>Cartago</option>
-                    <option value="Alcala">Alcalá</option>
-                    <option value="Ansermanuevo">Ansermanuevo</option>
-                    <option value="Obando">Obando</option>
-                    <option value="Ulloa">Ulloa</option>
-                  </select>
-                </div>
-              </div>
 
-              <div class="row g-2 g-md-3 mb-3">
-                <div class="col-12 col-sm-6">
-                  <label for="negCategoria" class="form-label rvc-label">Categoría</label>
-                  <select id="negCategoria" class="form-select">
-                    <option value="Bordados y Artesanía">Bordados y Artesanía</option>
-                    <option value="Café y Gastronomía">Café y Gastronomía</option>
-                    <option value="Historia y Cultura">Historia y Cultura</option>
-                  </select>
+                <div class="row g-2 g-md-3 mb-3">
+                  <div class="col-12 col-sm-6">
+                    <label for="negCategoria" class="form-label rvc-label">Categoría</label>
+                    <select id="negCategoria" class="form-select" required>
+                      <option value="Bordados y Artesanía">Bordados y Artesanía</option>
+                      <option value="Café y Gastronomía">Café y Gastronomía</option>
+                      <option value="Historia y Cultura">Historia y Cultura</option>
+                    </select>
+                  </div>
+                  <div class="col-12 col-sm-6">
+                    <label for="negBarrio" class="form-label rvc-label">Barrio</label>
+                    <input type="text" id="negBarrio" class="form-control" maxlength="60" placeholder="Ej: Centro" required>
+                  </div>
                 </div>
-                <div class="col-12 col-sm-6">
-                  <label for="negBarrio" class="form-label rvc-label">Barrio</label>
-                  <input type="text" id="negBarrio" class="form-control" placeholder="Ej: Centro">
+
+                <div class="row g-2 g-md-3 mb-3">
+                  <div class="col-6">
+                    <label for="negPrecio" class="form-label rvc-label">Precio base (COP)</label>
+                    <input type="number" id="negPrecio" class="form-control" min="1" step="1000" inputmode="numeric" placeholder="10000" required>
+                  </div>
+                  <div class="col-6">
+                    <label for="negDuracion" class="form-label rvc-label">Visita (min)</label>
+                    <input type="number" id="negDuracion" class="form-control" min="5" max="720" step="15" inputmode="numeric" placeholder="60" required>
+                  </div>
                 </div>
-              </div>
 
-              <div class="row g-2 g-md-3 mb-3">
-                <div class="col-6">
-                  <label for="negPrecio" class="form-label rvc-label">Precio base (COP)</label>
-                  <input type="number" id="negPrecio" class="form-control" min="10000" step="1000" placeholder="10000">
+                <!-- Selector visual de horario -->
+                <div class="mb-3 rvc-horario-box">
+                  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <span class="form-label rvc-label mb-0">Horario de atención</span>
+                    <div id="negHorarioPresets" class="d-flex flex-wrap gap-1">
+                      <button type="button" class="rvc-preset-btn" data-preset="lun-vie">Lun–Vie</button>
+                      <button type="button" class="rvc-preset-btn" data-preset="lun-sab">Lun–Sáb</button>
+                      <button type="button" class="rvc-preset-btn" data-preset="todos">Todos</button>
+                      <button type="button" class="rvc-preset-btn" data-preset="finde">Fin de semana</button>
+                    </div>
+                  </div>
+
+                  <div id="negDiasSelector" class="rvc-dias-grid mb-2" role="group" aria-label="Días de apertura">
+                    <button type="button" class="rvc-dia-btn is-active" data-dia="0" aria-pressed="true">Lun</button>
+                    <button type="button" class="rvc-dia-btn is-active" data-dia="1" aria-pressed="true">Mar</button>
+                    <button type="button" class="rvc-dia-btn is-active" data-dia="2" aria-pressed="true">Mié</button>
+                    <button type="button" class="rvc-dia-btn is-active" data-dia="3" aria-pressed="true">Jue</button>
+                    <button type="button" class="rvc-dia-btn is-active" data-dia="4" aria-pressed="true">Vie</button>
+                    <button type="button" class="rvc-dia-btn is-active" data-dia="5" aria-pressed="true">Sáb</button>
+                    <button type="button" class="rvc-dia-btn" data-dia="6" aria-pressed="false">Dom</button>
+                  </div>
+
+                  <div class="row g-2 align-items-end">
+                    <div class="col-6 col-sm-4">
+                      <label for="negHoraAbre" class="form-label small text-muted mb-1">Abre</label>
+                      <input type="time" id="negHoraAbre" class="form-control form-control-sm" value="09:00" required>
+                    </div>
+                    <div class="col-6 col-sm-4">
+                      <label for="negHoraCierra" class="form-label small text-muted mb-1">Cierra</label>
+                      <input type="time" id="negHoraCierra" class="form-control form-control-sm" value="17:00" required>
+                    </div>
+                    <div class="col-12 col-sm-4">
+                      <label for="negHorario" class="form-label small text-muted mb-1">Resumen</label>
+                      <input type="text" id="negHorario" class="form-control form-control-sm rvc-horario-preview" maxlength="80" value="Lun–Sáb 9:00 a. m. – 5:00 p. m." readonly required>
+                    </div>
+                  </div>
                 </div>
-                <div class="col-6">
-                  <label for="negDuracion" class="form-label rvc-label">Visita (min)</label>
-                  <input type="number" id="negDuracion" class="form-control" min="15" step="15" placeholder="60">
+
+                <!-- WhatsApp y PIN de propietario -->
+                <div class="row g-2 g-md-3 mb-3">
+                  <div class="col-12 col-sm-6">
+                    <label for="negWhatsapp" class="form-label rvc-label">WhatsApp</label>
+                    <input type="tel" id="negWhatsapp" class="form-control" maxlength="20" inputmode="tel" placeholder="573001234567" required>
+                  </div>
+                  <div class="col-12 col-sm-6">
+                    <label for="negPin" class="form-label rvc-label">PIN de propietario (4–6 dígitos)</label>
+                    <div class="input-group">
+                      <input type="password" id="negPin" class="form-control" maxlength="6" inputmode="numeric" autocomplete="new-password" placeholder="Ej: 4829" required>
+                      <button type="button" id="btnTogglePin" class="btn btn-outline-secondary btn-sm">Ver</button>
+                    </div>
+                    <div class="form-text small">Se cifra con SHA-256; lo necesitarás para eliminar tu negocio.</div>
+                  </div>
                 </div>
-              </div>
 
-              <div class="row g-2 g-md-3 mb-3">
-                <div class="col-12 col-sm-6">
-                  <label for="negHorario" class="form-label rvc-label">Horario</label>
-                  <input type="text" id="negHorario" class="form-control" placeholder="Lun–Sáb 9:00–17:00">
+                <!-- Menú o lista de precios -->
+                <div class="mb-3">
+                  <label for="negMenu" class="form-label rvc-label">Menú o lista de precios (opcional)</label>
+                  <textarea id="negMenu" class="form-control" rows="2" maxlength="400" placeholder="Ej: Café filtrado $8.000 · Almojábana $4.500 · Almuerzo típico $22.000"></textarea>
                 </div>
-                <div class="col-12 col-sm-6">
-                  <label for="negWhatsapp" class="form-label rvc-label">WhatsApp</label>
-                  <input type="tel" id="negWhatsapp" class="form-control" placeholder="573001234567">
+
+                <div class="mb-3">
+                  <label for="negMenuArchivo" class="form-label rvc-label">Subir foto o PDF del menú (máx. 800 KB, opcional)</label>
+                  <input type="file" id="negMenuArchivo" class="form-control" accept="image/*,.pdf">
                 </div>
-              </div>
 
-              <!-- Menú o lista de precios -->
-              <div class="mb-3">
-                <label for="negMenu" class="form-label rvc-label">Menú o lista de precios (opcional)</label>
-                <textarea id="negMenu" class="form-control" rows="2" placeholder="Ej: Café filtrado $8.000 · Almojábana $4.500 · Almuerzo típico $22.000"></textarea>
-              </div>
+                <div id="alertaNegocio" aria-live="polite" class="mb-3"></div>
 
-              <div class="mb-3">
-                <label for="negMenuArchivo" class="form-label rvc-label">Subir foto o PDF del menú (máx. 800 KB, opcional)</label>
-                <input type="file" id="negMenuArchivo" class="form-control" accept="image/*,.pdf">
-              </div>
-
-              <div id="alertaNegocio" aria-live="polite" class="mb-3"></div>
-
-              <div class="d-grid">
-                <button type="button" id="btnGuardarNegocio" class="btn rvc-btn-terracota btn-lg py-2">
-                  Inscribir mi negocio
-                </button>
-              </div>
+                <div class="d-grid">
+                  <button type="button" id="btnGuardarNegocio" class="btn rvc-btn-terracota btn-lg py-2">
+                    Inscribir mi negocio
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
         </div>
@@ -483,15 +488,47 @@
 
   <footer class="rvc-footer py-4">
     <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 text-center text-sm-start">
-      <span class="fw-semibold">Ruta Viva Cartago</span>
-      <span class="small opacity-75">Patrimonio, bordado y comercio local · Valle del Cauca</span>
+      <span class="fw-semibold">Ruta Viva</span>
+      <span class="small opacity-75">Patrimonio, artesanía y comercio local · Norte del Valle</span>
     </div>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Modal de verificación segura para eliminar negocio -->
+  <div class="modal fade" id="modalEliminarNegocio" tabindex="-1" aria-labelledby="modalEliminarTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rvc-card">
+        <div class="modal-header border-0 pb-1">
+          <h3 class="modal-title h5 rvc-section-title" id="modalEliminarTitulo">Confirmar eliminación</h3>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body pt-2">
+          <p class="small mb-2">
+            Vas a retirar <strong id="modalEliminarNombre"></strong> del directorio local.
+          </p>
+          <p id="modalEliminarAyuda" class="small text-muted mb-3"></p>
+          <div class="mb-2">
+            <label for="inputVerificacionEliminar" id="modalEliminarLabel" class="form-label rvc-label">
+              PIN de propietario
+            </label>
+            <input type="password" id="inputVerificacionEliminar" class="form-control" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="••••">
+          </div>
+          <div id="modalEliminarError" class="alert alert-danger py-2 px-3 small mb-0 d-none" role="alert"></div>
+        </div>
+        <div class="modal-footer border-0 pt-1">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" id="btnConfirmarEliminar" class="btn btn-sm btn-danger fw-semibold">
+            Verificar y eliminar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous" defer></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous" defer></script>
   <script src="js/config.js" defer></script>
   <script src="js/utils/dom.js" defer></script>
+  <script src="js/utils/seguridad.js" defer></script>
   <script src="js/utils/validacion.js" defer></script>
   <script src="js/utils/share.js" defer></script>
   <script src="js/services/storage.js" defer></script>
@@ -499,6 +536,7 @@
   <script src="js/services/navegacion.js" defer></script>
   <script src="js/ui/alertas.js" defer></script>
   <script src="js/ui/controles.js" defer></script>
+  <script src="js/ui/horario.js" defer></script>
   <script src="js/ui/checklist.js" defer></script>
   <script src="js/ui/indicaciones.js" defer></script>
   <script src="js/ui/mapa.js" defer></script>

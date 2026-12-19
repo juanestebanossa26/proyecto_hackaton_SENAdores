@@ -250,6 +250,8 @@
         duracion: duracion,
         horario: lugar.horario || 'Horario por confirmar',
         whatsapp: lugar.whatsapp || '',
+        foto: lugar.foto || '',
+        menuArchivoData: lugar.menuArchivoData || '',
         lat: Number(lugar.lat),
         lng: Number(lugar.lng),
         esPropio: Boolean(lugar.esPropio),
@@ -694,6 +696,11 @@
       acciones.classList.remove('d-none');
     }
 
+    const bloqueResultados = document.getElementById('bloqueResultadosRuta');
+    if (bloqueResultados) {
+      bloqueResultados.classList.remove('d-none');
+    }
+
     const alertaRuta = document.getElementById('alertaRuta');
     if (opts.aviso && RVC.alertas && alertaRuta) {
       RVC.alertas.mostrarAlerta(alertaRuta, opts.aviso);
@@ -743,6 +750,158 @@
 
       mostrarRuta(ruta);
     }, 320);
+  }
+
+  const FOTOS_SITIO = Object.freeze({
+    'cat-casa-virrey':
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Casa_del_Virrey._Cartago,_Valle,_Colombia.JPG?width=300',
+    'cat-catedral-carmen':
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Catedral_de_Cartago.JPG?width=300',
+    'cat-iglesia-guadalupe':
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Iglesia_de_Nuestra_Se%C3%B1ora_de_Guadalupe_1.JPG?width=300'
+  });
+
+  const FOTOS_CAT_FALLBACK = Object.freeze({
+    'Bordados y Artesanía':
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Backstitch_hand_embroidery.jpg?width=300',
+    'Café y Gastronomía':
+      'https://commons.wikimedia.org/wiki/Special:FilePath/A_small_cup_of_coffee.JPG?width=300',
+    'Historia y Cultura':
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Casa_del_Virrey._Cartago,_Valle,_Colombia.JPG?width=300'
+  });
+
+  function obtenerFotoSitio(lugar) {
+    if (lugar && lugar.menuArchivoData && /^data:image\//i.test(lugar.menuArchivoData)) {
+      return lugar.menuArchivoData;
+    }
+    if (lugar && lugar.foto && /^(https:\/\/|data:image\/)/i.test(lugar.foto)) {
+      return lugar.foto;
+    }
+    if (lugar && lugar.id && FOTOS_SITIO[lugar.id]) {
+      return FOTOS_SITIO[lugar.id];
+    }
+    return FOTOS_CAT_FALLBACK[lugar && lugar.categoria] || FOTOS_CAT_FALLBACK['Historia y Cultura'];
+  }
+
+  function renderizarSitiosPersonalizados(municipioId) {
+    const contenedor = document.getElementById('listaSitiosManuales');
+    const subtitulo = document.getElementById('textoSitiosManuales');
+    if (!contenedor || !RVC.dom) return;
+
+    const cfgMunicipio =
+      RVC.config && typeof RVC.config.obtenerMunicipioConfig === 'function'
+        ? RVC.config.obtenerMunicipioConfig(municipioId || 'Cartago')
+        : { id: 'Cartago', nombre: 'Cartago' };
+
+    if (subtitulo) {
+      subtitulo.textContent =
+        'Selecciona los sitios exactos de ' +
+        cfgMunicipio.nombre +
+        ' para armar tu propio recorrido (incluye comercios inscritos):';
+    }
+
+    const lugares =
+      typeof global.obtenerLugares === 'function' ? global.obtenerLugares(cfgMunicipio.id) : [];
+
+    const dom = RVC.dom;
+    dom.limpiarContenedor(contenedor);
+
+    if (!lugares.length) {
+      contenedor.appendChild(
+        dom.crearElemento('p', {
+          className: 'small text-muted mb-0',
+          text: 'No hay sitios disponibles en este municipio todavía.'
+        })
+      );
+      return;
+    }
+
+    const fragmento = document.createDocumentFragment();
+    lugares.forEach(function (lugar, idx) {
+      const checkId = 'sitioManual-' + idx;
+      const label = dom.crearElemento('label', {
+        className: 'rvc-site-card',
+        attrs: { for: checkId }
+      });
+
+      const img = dom.crearElemento('img', {
+        className: 'rvc-site-img',
+        attrs: {
+          src: obtenerFotoSitio(lugar),
+          alt: lugar.nombre,
+          loading: 'lazy',
+          referrerpolicy: 'no-referrer'
+        }
+      });
+      img.addEventListener('error', function () {
+        img.classList.add('d-none');
+      });
+      label.appendChild(img);
+
+      const cuerpo = dom.crearElemento('div', { className: 'flex-grow-1' });
+      const filaTop = dom.crearElemento('div', {
+        className: 'd-flex justify-content-between align-items-center gap-2'
+      });
+      filaTop.appendChild(
+        dom.crearElemento('span', {
+          className: 'rvc-site-title',
+          text: lugar.nombre
+        })
+      );
+
+      const input = dom.crearElemento('input', {
+        className: 'form-check-input',
+        attrs: {
+          type: 'checkbox',
+          name: 'sitioManual',
+          id: checkId,
+          value: String(lugar.id || '')
+        }
+      });
+      input.value = String(lugar.id || '');
+      if (idx < 3) {
+        input.checked = true;
+      }
+      filaTop.appendChild(input);
+      cuerpo.appendChild(filaTop);
+
+      const resumenDesc =
+        (lugar.barrio || cfgMunicipio.nombre) +
+        ' · ' +
+        dom.formatearCOP(lugar.precio) +
+        (lugar.esPropio ? ' · Inscrito' : '');
+      cuerpo.appendChild(
+        dom.crearElemento('p', {
+          className: 'rvc-site-desc mb-0',
+          text: resumenDesc
+        })
+      );
+
+      label.appendChild(cuerpo);
+      fragmento.appendChild(label);
+    });
+
+    contenedor.appendChild(fragmento);
+  }
+
+  function limpiarRutaActivaUI() {
+    rutaActiva = null;
+    solicitudNavSeq += 1;
+
+    if (RVC.mapa && typeof RVC.mapa.limpiarRuta === 'function') {
+      RVC.mapa.limpiarRuta();
+    }
+
+    ['panelIndicaciones', 'impactoEconomico', 'resultadoRuta', 'alertaRuta'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el && RVC.dom) RVC.dom.limpiarContenedor(el);
+    });
+
+    const acciones = document.getElementById('accionesRuta');
+    if (acciones) acciones.classList.add('d-none');
+
+    const bloqueResultados = document.getElementById('bloqueResultadosRuta');
+    if (bloqueResultados) bloqueResultados.classList.add('d-none');
   }
 
   function manejarGenerarPersonalizada() {
@@ -930,12 +1089,22 @@
     }
 
     if (selectMunicipio) {
+      renderizarSitiosPersonalizados(selectMunicipio.value);
       selectMunicipio.addEventListener('change', function () {
+        if (rutaActiva && rutaActiva.municipio !== selectMunicipio.value) {
+          limpiarRutaActivaUI();
+        }
+        renderizarSitiosPersonalizados(selectMunicipio.value);
         if (RVC.mapa) {
           RVC.mapa.centrarEnMunicipio(selectMunicipio.value);
         }
       });
     }
+
+    global.addEventListener('rvc:negocios-actualizados', function () {
+      const sel = document.getElementById('municipio');
+      renderizarSitiosPersonalizados(sel ? sel.value : 'Cartago');
+    });
 
     if (RVC.mapa) {
       RVC.mapa.asegurarMapa(selectMunicipio ? selectMunicipio.value : 'Cartago');

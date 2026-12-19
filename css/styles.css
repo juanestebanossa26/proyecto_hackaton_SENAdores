@@ -29,11 +29,18 @@ html {
 }
 
 body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   background-color: var(--rvc-crema);
   color: var(--rvc-texto);
   font-family: var(--rvc-fuente-cuerpo);
   line-height: 1.55;
-  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+main {
+  flex: 1 0 auto;
 }
 
 h1, h2, h3, h4, .rvc-brand {
@@ -182,6 +189,19 @@ section[id] {
   border-radius: 1.15rem;
   box-shadow: var(--rvc-sombra-suave);
   background-color: var(--rvc-blanco);
+}
+
+@media (min-width: 992px) {
+  .rvc-panel-sticky {
+    position: sticky;
+    top: 76px;
+  }
+}
+
+#listaSitiosManuales {
+  max-height: 340px;
+  overflow-y: auto;
+  padding-right: 4px;
 }
 
 .rvc-card-title {
@@ -362,8 +382,9 @@ section[id] {
 
 /* Mapa */
 #mapaRuta {
-  min-height: 350px;
-  height: 46vh;
+  min-height: 300px;
+  height: 380px;
+  max-height: 440px;
   border-radius: 0.9rem;
   overflow: hidden;
   z-index: 0;
@@ -389,6 +410,41 @@ section[id] {
 
 .leaflet-container {
   font-family: inherit;
+}
+
+.rvc-popup {
+  min-width: 205px;
+}
+
+.rvc-popup-media {
+  width: 100%;
+  height: 112px;
+  border-radius: 0.65rem;
+  overflow: hidden;
+  background-color: var(--rvc-beige);
+  border: 1px solid var(--rvc-borde);
+}
+
+.rvc-popup-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.rvc-popup-img-fallback {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+  background: linear-gradient(135deg, var(--rvc-verde) 0%, var(--rvc-verde-oscuro) 100%);
+}
+
+.rvc-popup-title {
+  color: var(--rvc-verde-oscuro);
+  font-size: 0.92rem;
+  line-height: 1.25;
 }
 
 /* Indicaciones paso a paso (FASE 1) */
@@ -507,6 +563,8 @@ section[id] {
   list-style: none;
   margin: 0;
   padding: 0 1rem 0.5rem;
+  max-height: 220px;
+  overflow-y: auto;
 }
 
 .rvc-paso-item {
@@ -634,6 +692,204 @@ section[id] {
   justify-content: center;
   font-weight: 700;
   font-size: 0.9rem;
+}
+
+.rvc-div-icon {
+  background: transparent;
+  border: 0;
+}
+
+/* Marcadores GPS, paso activo y estado de selección en mapa */
+.marker-usuario {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: var(--rvc-info);
+  border: 3px solid var(--rvc-blanco);
+  box-shadow: 0 0 0 6px rgba(13, 110, 253, 0.25), 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.marker-paso {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: var(--rvc-mostaza);
+  border: 2px solid var(--rvc-verde-oscuro);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+}
+
+#mapaRuta.mapa-seleccion-origen {
+  cursor: crosshair;
+  outline: 2px dashed var(--rvc-info);
+  outline-offset: 2px;
+}
+
+.rvc-estado-ubicacion {
+  font-size: 0.8rem;
+  color: var(--rvc-texto-suave);
+  font-weight: 500;
+}
+
+.rvc-estado-ubicacion.is-activo {
+  color: var(--rvc-info);
+  font-weight: 600;
+}
+
+.rvc-estado-ubicacion.is-aviso {
+  color: var(--rvc-terracota);
+  font-weight: 600;
+}
+
+/* Checklist de progreso en itinerario */
+.rvc-checklist-panel {
+  background-color: var(--rvc-blanco);
+  border: 1px solid var(--rvc-borde);
+  border-radius: 1rem;
+  padding: 0.95rem 1.15rem;
+  box-shadow: var(--rvc-sombra-suave);
+}
+
+.rvc-checklist-titulo {
+  color: var(--rvc-verde-oscuro);
+  font-size: 0.94rem;
+}
+
+.rvc-checklist-badge {
+  background-color: rgba(47, 107, 79, 0.12);
+  color: var(--rvc-verde-oscuro);
+  font-weight: 700;
+  font-size: 0.78rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+}
+
+.rvc-progress {
+  height: 10px;
+  border-radius: 999px;
+  background-color: var(--rvc-beige);
+  overflow: hidden;
+}
+
+.rvc-progress-sm {
+  height: 7px;
+}
+
+.rvc-progress-bar {
+  background: linear-gradient(90deg, var(--rvc-verde) 0%, var(--rvc-mostaza) 100%);
+  transition: width 0.25s ease;
+}
+
+.rvc-checklist-nota {
+  color: var(--rvc-texto-suave);
+}
+
+.rvc-parada-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background-color: var(--rvc-arena);
+  border: 1px solid rgba(47, 107, 79, 0.22);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--rvc-verde-oscuro);
+  cursor: pointer;
+  user-select: none;
+}
+
+.rvc-parada-check .form-check-input {
+  margin: 0;
+  cursor: pointer;
+}
+
+.parada-card.parada-completada {
+  border-left-color: var(--rvc-verde);
+  background-color: #F4FAF6;
+}
+
+.parada-card.parada-completada .rvc-card-title {
+  text-decoration: line-through;
+  opacity: 0.8;
+}
+
+.parada-card.parada-completada .rvc-parada-check {
+  background-color: rgba(47, 107, 79, 0.14);
+  border-color: var(--rvc-verde);
+}
+
+.negocio-vacio {
+  background-color: var(--rvc-arena);
+  border: 1px dashed rgba(47, 107, 79, 0.3);
+  border-radius: 1rem;
+  padding: 1.75rem 1.25rem;
+  text-align: center;
+  color: var(--rvc-verde-oscuro);
+}
+
+.rvc-alert {
+  border-radius: 0.85rem;
+  font-size: 0.9rem;
+}
+
+/* Selector interactivo de horario en formulario de negocios */
+.rvc-horario-box {
+  background-color: var(--rvc-arena);
+  border: 1px solid var(--rvc-borde);
+  border-radius: 0.9rem;
+  padding: 0.85rem 0.95rem;
+}
+
+.rvc-preset-btn {
+  border: 1px solid var(--rvc-borde);
+  background-color: var(--rvc-blanco);
+  color: var(--rvc-verde-oscuro);
+  border-radius: 999px;
+  padding: 0.16rem 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.rvc-preset-btn:hover {
+  background-color: var(--rvc-arena-hover);
+  border-color: var(--rvc-verde);
+}
+
+.rvc-dias-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.rvc-dia-btn {
+  border: 1px solid var(--rvc-borde);
+  background-color: var(--rvc-blanco);
+  color: var(--rvc-texto-suave);
+  border-radius: 0.6rem;
+  padding: 0.4rem 0.2rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.rvc-dia-btn:hover {
+  border-color: var(--rvc-verde);
+  color: var(--rvc-verde-oscuro);
+}
+
+.rvc-dia-btn.is-active {
+  background-color: var(--rvc-verde);
+  border-color: var(--rvc-verde);
+  color: var(--rvc-blanco);
+}
+
+.rvc-horario-preview {
+  background-color: var(--rvc-blanco);
+  font-weight: 600;
+  color: var(--rvc-verde-oscuro);
 }
 
 /* Clases dinámicas para negocios.js */
@@ -950,6 +1206,35 @@ section[id] {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
+  max-height: 68vh;
+  overflow-y: auto;
+  align-content: start;
+  padding: 0.35rem 0.5rem 0.5rem 0.15rem;
+  border: 1px solid var(--rvc-borde);
+  border-radius: 0.9rem;
+  background-color: var(--rvc-arena);
+}
+
+#listaRutasGuardadas {
+  max-height: 68vh;
+  overflow-y: auto;
+  padding-right: 0.35rem;
+}
+
+#resultadoRuta {
+  max-height: 64vh;
+  overflow-y: auto;
+  padding-right: 0.35rem;
+}
+
+.rvc-rec-grid,
+.rvc-grid-scroll,
+.rvc-pasos-lista,
+#listaSitiosManuales,
+#listaRutasGuardadas,
+#resultadoRuta {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(47, 107, 79, 0.35) transparent;
 }
 
 @media (max-width: 991.98px) {
@@ -961,6 +1246,7 @@ section[id] {
 @media (max-width: 767.98px) {
   .rvc-rec-grid {
     grid-template-columns: 1fr;
+    max-height: 70vh;
   }
 
   .rvc-rec-search {

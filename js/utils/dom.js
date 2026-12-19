@@ -82,7 +82,7 @@
     const mensaje =
       'Hola ' +
       nombreSeguro +
-      ', te escribo desde Ruta Viva Cartago para confirmar información de visita.';
+      ', te escribo desde Ruta Viva para confirmar información de visita.';
     return 'https://wa.me/' + digitos + '?text=' + encodeURIComponent(mensaje);
   }
 

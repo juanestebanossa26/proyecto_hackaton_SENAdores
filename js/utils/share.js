@@ -153,8 +153,18 @@
       return null;
     }
 
+    // Hash determinista FNV-1a sobre todo el token para evitar colisiones de ID entre rutas compartidas
+    let hash1 = 2166136261;
+    let hash2 = 2166136261;
+    for (let i = 0; i < token.length; i += 1) {
+      const code = token.charCodeAt(i);
+      hash1 = Math.imul(hash1 ^ code, 16777619) >>> 0;
+      hash2 = Math.imul(hash2 ^ (code + i), 16777619) >>> 0;
+    }
+    const idHash = hash1.toString(36) + hash2.toString(36);
+
     return {
-      id: 'ruta-compartida-' + token.slice(0, 12),
+      id: 'ruta-compartida-' + idHash,
       titulo: limpiarTextoCorto(data.t, 90) || 'Ruta compartida en ' + municipioCfg.nombre,
       municipio: municipioCfg.id,
       municipioNombre: municipioCfg.nombre,
@@ -249,7 +259,7 @@
     ) {
       return global.navigator
         .share({
-          title: ruta.titulo || 'Ruta Viva Cartago',
+          title: ruta.titulo || 'Ruta Viva',
           text: texto,
           url: enlace
         })

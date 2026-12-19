@@ -15,6 +15,7 @@
       whatsapp: '573104521001',
       lat: 4.7476,
       lng: -75.9125,
+      foto: 'https://commons.wikimedia.org/wiki/Special:FilePath/Casa_del_Virrey._Cartago,_Valle,_Colombia.JPG?width=600',
       descripcion: 'Joya arquitectónica colonial del siglo XVIII y centro cultural emblema de Cartago.'
     },
     {
@@ -57,6 +58,7 @@
       whatsapp: '573113004004',
       lat: 4.7453,
       lng: -75.9128,
+      foto: 'https://commons.wikimedia.org/wiki/Special:FilePath/Catedral_de_Cartago.JPG?width=600',
       descripcion: 'Templo neoclásico único en Colombia por su torre separada inspirada en San Pedro.'
     },
     {
@@ -99,6 +101,7 @@
       whatsapp: '573105507007',
       lat: 4.7429,
       lng: -75.9154,
+      foto: 'https://commons.wikimedia.org/wiki/Special:FilePath/Iglesia_de_Nuestra_Se%C3%B1ora_de_Guadalupe_1.JPG?width=600',
       descripcion: 'Iglesia patrimonial de fachada en ladrillo y gran valor histórico para el municipio.'
     },
 
@@ -359,6 +362,22 @@
     return String(valor || 'Cartago').trim() || 'Cartago';
   }
 
+  function claveSemantica(lugar) {
+    function norm(v) {
+      return String(v || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim()
+        .replace(/\s+/g, ' ');
+    }
+    return normalizarMunicipio(lugar.municipio || 'Cartago').toLowerCase() +
+      '|' +
+      norm(lugar.nombre) +
+      '|' +
+      norm(lugar.barrio);
+  }
+
   /**
    * Devuelve todos los lugares (catálogo base + comercios inscritos en localStorage).
    * Si se pasa `municipio` (distinto de 'todos'), filtra por ese municipio.
@@ -371,18 +390,20 @@
       });
     });
 
-    const vistos = new Set();
+    const vistosId = new Set();
+    const vistosSem = new Set();
     const combinados = [];
 
     manuales.concat(LUGARES_BASE).forEach(function (lugar) {
       if (!lugar || typeof lugar.nombre !== 'string' || !lugar.nombre.trim()) return;
-      const clave = lugar.id
-        ? 'id:' + String(lugar.id)
-        : 'nb:' + lugar.nombre.toLowerCase() + '|' + String(lugar.barrio || '').toLowerCase();
-      if (!vistos.has(clave)) {
-        vistos.add(clave);
-        combinados.push(Object.assign({}, lugar));
+      const claveId = lugar.id ? 'id:' + String(lugar.id) : '';
+      const claveS = claveSemantica(lugar);
+      if ((claveId && vistosId.has(claveId)) || vistosSem.has(claveS)) {
+        return;
       }
+      if (claveId) vistosId.add(claveId);
+      vistosSem.add(claveS);
+      combinados.push(Object.assign({}, lugar));
     });
 
     if (!municipio || String(municipio).toLowerCase() === 'todos') {

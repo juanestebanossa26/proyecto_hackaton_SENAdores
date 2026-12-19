@@ -51,21 +51,24 @@
   }
 
   function sincronizarNavegacionVistas() {
-    const triggers = document.querySelectorAll('[data-bs-toggle="pill"][data-bs-target]');
+    // Sincroniza únicamente las pestañas principales (navbar + selector principal),
+    // sin interferir con sub-pestañas internas (Modo IA/Personalizada o Tabla/Recomendados).
+    const triggersPrincipales = document.querySelectorAll(
+      '#navbarContenido [data-bs-toggle="pill"][data-bs-target], .rvc-view-tabs [data-bs-toggle="pill"][data-bs-target]'
+    );
     const navbarCollapse = document.getElementById('navbarContenido');
 
-    triggers.forEach(function (trigger) {
+    triggersPrincipales.forEach(function (trigger) {
       trigger.addEventListener('shown.bs.tab', function (event) {
         const destino = event.target.getAttribute('data-bs-target');
         if (!destino) return;
 
-        triggers.forEach(function (otro) {
+        triggersPrincipales.forEach(function (otro) {
           const coincide = otro.getAttribute('data-bs-target') === destino;
           otro.classList.toggle('active', coincide);
           otro.setAttribute('aria-selected', coincide ? 'true' : 'false');
         });
 
-        // Cierra el menú colapsable en móvil al cambiar de vista
         if (
           navbarCollapse &&
           navbarCollapse.classList.contains('show') &&
@@ -76,7 +79,6 @@
           instancia.hide();
         }
 
-        // Notifica cambio de vista (útil para que Leaflet ajuste el tamaño del mapa si existe)
         global.dispatchEvent(new CustomEvent('rvc:vista-cambiada', { detail: { vista: destino } }));
       });
     });

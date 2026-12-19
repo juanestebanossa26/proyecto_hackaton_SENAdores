@@ -81,6 +81,7 @@
     const horario = sanitizarTexto(campos.horario && campos.horario.value, limites.horarioMax);
     const whatsappRaw = String((campos.whatsapp && campos.whatsapp.value) || '').trim();
     const whatsapp = normalizarWhatsapp(whatsappRaw);
+    const pinRaw = campos.pin ? String(campos.pin.value || '').trim() : null;
 
     if (!nombre) {
       errores.push('Ingresa el nombre del negocio.');
@@ -121,8 +122,19 @@
     }
 
     if (!horario) {
-      errores.push('Ingresa el horario de atención.');
+      errores.push('Selecciona los días y horas de atención del negocio.');
       camposInvalidos.push(campos.horario);
+    }
+
+    if (
+      campos.horaAbre &&
+      campos.horaCierra &&
+      campos.horaAbre.value &&
+      campos.horaCierra.value &&
+      campos.horaAbre.value === campos.horaCierra.value
+    ) {
+      errores.push('La hora de cierre debe ser diferente a la hora de apertura.');
+      camposInvalidos.push(campos.horaCierra);
     }
 
     if (
@@ -132,6 +144,11 @@
     ) {
       errores.push('Ingresa un número de WhatsApp válido (solo dígitos, ej: 573001234567).');
       camposInvalidos.push(campos.whatsapp);
+    }
+
+    if (campos.pin && !/^\d{4,6}$/.test(pinRaw || '')) {
+      errores.push('Define un PIN de propietario de 4 a 6 dígitos para proteger tu negocio.');
+      camposInvalidos.push(campos.pin);
     }
 
     if (errores.length > 0) {
@@ -148,6 +165,7 @@
       valido: true,
       errores: [],
       camposInvalidos: [],
+      pinPlano: pinRaw,
       negocio: {
         id: generarIdNegocio(),
         municipio: municipioCfg.id,

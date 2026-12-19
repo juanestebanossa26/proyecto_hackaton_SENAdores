@@ -24,6 +24,15 @@
     );
   }
 
+  function sanitizarUrlMedia(url) {
+    const str = String(url || '').trim();
+    if (!str) return '';
+    if (/^https:\/\//i.test(str)) return str;
+    if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(str)) return str;
+    if (/^data:application\/pdf;base64,/i.test(str)) return str;
+    return '';
+  }
+
   function normalizarRegistro(item, esManual) {
     const precio =
       item.precio !== undefined
@@ -52,9 +61,15 @@
       duracion: Number.isFinite(Number(duracion)) ? Number(duracion) : null,
       horario: String(item.horario || 'Horario por confirmar').trim(),
       whatsapp: String(item.whatsapp || item.telefono || '').trim(),
+      descripcion: String(item.descripcion || '').trim(),
+      foto: sanitizarUrlMedia(item.foto),
+      menu: String(item.menu || '').trim(),
+      menuArchivoNombre: String(item.menuArchivoNombre || '').trim(),
+      menuArchivoData: sanitizarUrlMedia(item.menuArchivoData),
       lat: Number.isFinite(lat) ? lat : null,
       lng: Number.isFinite(lng) ? lng : null,
-      esManual: Boolean(esManual || item.esPropio || item.manual)
+      esManual: Boolean(esManual || item.esPropio || item.manual),
+      protegidoConPin: Boolean(item.pinHash && item.pinSalt)
     };
   }
 
@@ -81,7 +96,7 @@
     } catch (_error) {
       return {
         ok: false,
-        error: 'No se pudo guardar en el almacenamiento local del navegador.'
+        error: 'No se pudo guardar en el almacenamiento local (espacio lleno o bloqueado).'
       };
     }
   }
@@ -205,10 +220,28 @@
     };
   }
 
+  function obtenerCredencialesNegocio(idNegocio) {
+    const idObjetivo = String(idNegocio || '');
+    if (!idObjetivo) return null;
+    const locales = leerNegociosLocales();
+    const encontrado = locales.find(function (item) {
+      return String(item.id || '') === idObjetivo;
+    });
+    if (!encontrado) return null;
+    return {
+      id: String(encontrado.id),
+      nombre: String(encontrado.nombre || '').trim(),
+      pinSalt: typeof encontrado.pinSalt === 'string' ? encontrado.pinSalt : '',
+      pinHash: typeof encontrado.pinHash === 'string' ? encontrado.pinHash : '',
+      protegidoConPin: Boolean(encontrado.pinHash && encontrado.pinSalt)
+    };
+  }
+
   RVC.storage = Object.freeze({
     leerNegociosLocales: leerNegociosLocales,
     guardarNegocioLocal: guardarNegocioLocal,
     eliminarNegocioLocal: eliminarNegocioLocal,
+    obtenerCredencialesNegocio: obtenerCredencialesNegocio,
     obtenerDirectorioNegocios: obtenerDirectorioNegocios
   });
 })(window);

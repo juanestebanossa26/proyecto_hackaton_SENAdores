@@ -37,7 +37,10 @@
   }
 
   function obtenerFotoLugar(lugar) {
-    if (lugar && lugar.foto) {
+    if (lugar && lugar.menuArchivoData && /^data:image\//i.test(lugar.menuArchivoData)) {
+      return lugar.menuArchivoData;
+    }
+    if (lugar && lugar.foto && /^(https:\/\/|data:image\/)/i.test(lugar.foto)) {
       return lugar.foto;
     }
     return FOTOS_CATEGORIA[lugar && lugar.categoria] || FOTOS_CATEGORIA['Historia y Cultura'];
@@ -68,7 +71,8 @@
       attrs: {
         src: obtenerFotoLugar(lugar),
         alt: lugar.nombre,
-        loading: 'lazy'
+        loading: 'lazy',
+        referrerpolicy: 'no-referrer'
       }
     });
     img.addEventListener('error', function () {
@@ -155,17 +159,14 @@
   }
 
   function obtenerLugaresOrdenados() {
-    if (typeof global.obtenerLugares !== 'function') return [];
     const municipioEl = document.getElementById('filtroMunicipioNegocios');
     const municipio = municipioEl ? municipioEl.value : 'todos';
 
     let lista = [];
-    if (municipio && municipio !== 'todos') {
+    if (RVC.storage && typeof RVC.storage.obtenerDirectorioNegocios === 'function') {
+      lista = RVC.storage.obtenerDirectorioNegocios(municipio).negocios;
+    } else if (typeof global.obtenerLugares === 'function') {
       lista = global.obtenerLugares(municipio);
-    } else if (RVC.storage && typeof RVC.storage.obtenerDirectorioNegocios === 'function') {
-      lista = RVC.storage.obtenerDirectorioNegocios('todos').negocios;
-    } else {
-      lista = global.obtenerLugares('Cartago');
     }
 
     // Primero lugares base completos (con descripción), luego los inscritos
