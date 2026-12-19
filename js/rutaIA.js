@@ -212,6 +212,15 @@
       seleccionados.push(ordenados[0]);
     }
 
+    return armarRutaDesdeLugares(
+      seleccionados,
+      cfgMunicipio,
+      filtros.presupuestoMax,
+      'Recorrido por ' + cfgMunicipio.nombre
+    );
+  }
+
+  function armarRutaDesdeLugares(seleccionados, cfgMunicipio, presupuestoMax, etiquetaTitulo) {
     const rutaOrdenada = ordenarPorCercania(seleccionados, origenUsuario);
     let relojMinutos = 9 * 60;
     let distanciaTotalMetros = 0;
@@ -261,17 +270,45 @@
 
     return {
       id: generarIdRuta(cfgMunicipio.id),
-      titulo:
-        'Recorrido por ' + cfgMunicipio.nombre + ' (' + paradasEnriquecidas.length + ' paradas)',
+      titulo: etiquetaTitulo + ' (' + paradasEnriquecidas.length + ' paradas)',
       municipio: cfgMunicipio.id,
       municipioNombre: cfgMunicipio.nombre,
-      presupuestoMax: filtros.presupuestoMax,
+      presupuestoMax: presupuestoMax,
       inversionTotal: inversionTotal,
       duracionTotalMin: duracionTotalMin,
       distanciaTotalMetros: distanciaTotalMetros,
       paradas: paradasEnriquecidas,
       creadaEn: new Date().toISOString()
     };
+  }
+
+  function construirRutaPersonalizada(idsSitios, municipioId) {
+    const cfgMunicipio =
+      RVC.config && typeof RVC.config.obtenerMunicipioConfig === 'function'
+        ? RVC.config.obtenerMunicipioConfig(municipioId || 'Cartago')
+        : { id: 'Cartago', nombre: 'Cartago', lat: 4.7464, lng: -75.9117 };
+
+    const todos =
+      typeof global.obtenerLugares === 'function'
+        ? global.obtenerLugares(cfgMunicipio.id)
+        : [];
+
+    const seleccionados = todos.filter(function (lugar) {
+      return idsSitios.indexOf(String(lugar.id)) !== -1;
+    });
+
+    if (!seleccionados.length) return null;
+
+    const presupuestoTotal = seleccionados.reduce(function (acc, l) {
+      return acc + (Number(l.precio) || 0);
+    }, 0);
+
+    return armarRutaDesdeLugares(
+      seleccionados,
+      cfgMunicipio,
+      presupuestoTotal,
+      'Ruta personalizada por ' + cfgMunicipio.nombre
+    );
   }
 
   function calcularTotalesRuta(ruta) {
@@ -708,6 +745,46 @@
     }, 320);
   }
 
+  function manejarGenerarPersonalizada() {
+    const alertaRuta = document.getElementById('alertaRuta');
+    if (RVC.alertas && alertaRuta) {
+      RVC.alertas.limpiarAlerta(alertaRuta);
+    }
+
+    const checks = document.querySelectorAll('input[name="sitioManual"]:checked');
+    const idsSitios = Array.from(checks).map(function (el) {
+      return el.value;
+    });
+
+    if (!idsSitios.length) {
+      if (RVC.alertas && alertaRuta) {
+        RVC.alertas.mostrarAlerta(alertaRuta, {
+          tipo: 'warning',
+          titulo: 'Elige al menos un sitio',
+          mensaje: 'Selecciona uno o más lugares de la lista para armar tu recorrido personalizado.'
+        });
+      }
+      return;
+    }
+
+    const selectMunicipio = document.getElementById('municipio');
+    const municipioId = selectMunicipio ? selectMunicipio.value : 'Cartago';
+    const ruta = construirRutaPersonalizada(idsSitios, municipioId);
+
+    if (!ruta) {
+      if (RVC.alertas && alertaRuta) {
+        RVC.alertas.mostrarAlerta(alertaRuta, {
+          tipo: 'warning',
+          titulo: 'No se encontraron los sitios seleccionados',
+          mensaje: 'Cambia el municipio a Cartago o selecciona otros lugares.'
+        });
+      }
+      return;
+    }
+
+    mostrarRuta(ruta);
+  }
+
   function manejarUsarUbicacion() {
     if (!RVC.navegacion) return;
     const btn = document.getElementById('btnMiUbicacion');
@@ -822,6 +899,7 @@
 
   function inicializarRutaIA() {
     const btnGenerar = document.getElementById('btnGenerar');
+    const btnGenerarPersonalizada = document.getElementById('btnGenerarPersonalizada');
     const btnGuardar = document.getElementById('btnGuardarRuta');
     const btnCompartir = document.getElementById('btnCompartirRuta');
     const btnCopiar = document.getElementById('btnCopiarEnlace');
@@ -831,6 +909,9 @@
     const selectMunicipio = document.getElementById('municipio');
 
     if (btnGenerar) btnGenerar.addEventListener('click', manejarGenerarRuta);
+    if (btnGenerarPersonalizada) {
+      btnGenerarPersonalizada.addEventListener('click', manejarGenerarPersonalizada);
+    }
     if (btnGuardar) btnGuardar.addEventListener('click', manejarGuardarRuta);
     if (btnCompartir) btnCompartir.addEventListener('click', manejarCompartirWhatsApp);
     if (btnCopiar) btnCopiar.addEventListener('click', manejarCopiarEnlace);
