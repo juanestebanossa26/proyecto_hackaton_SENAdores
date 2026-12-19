@@ -223,6 +223,22 @@
     return ui.filtroMunicipio ? ui.filtroMunicipio.value : 'todos';
   }
 
+  function claveNegocio(item) {
+    function limpiar(valor) {
+      return String(valor == null ? '' : valor)
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim()
+        .replace(/\s+/g, ' ');
+    }
+
+    const municipio = limpiar(item && item.municipio) || 'cartago';
+    const nombre = limpiar(item && item.nombre);
+    const barrio = limpiar(item && item.barrio);
+    return municipio + '|' + nombre + '|' + barrio;
+  }
+
   function manejarGuardar(ui) {
     if (!RVC.validacion || !RVC.storage || !RVC.alertas) {
       return;
@@ -245,7 +261,39 @@
       return;
     }
 
-    const guardado = RVC.storage.guardarNegocioLocal(resultadoValidacion.negocio);
+    const nuevo = resultadoValidacion.negocio;
+    const claveNueva = claveNegocio(nuevo);
+    const locales = RVC.storage.leerNegociosLocales();
+    const directorio = RVC.storage.obtenerDirectorioNegocios('todos');
+    const existentes = (Array.isArray(locales) ? locales : []).concat(
+      directorio && Array.isArray(directorio.negocios) ? directorio.negocios : []
+    );
+    const yaExiste = existentes.some(function (item) {
+      return claveNegocio(item) === claveNueva;
+    });
+
+    if (yaExiste) {
+      RVC.validacion.marcarCamposInvalidos(
+        ui.campos,
+        [ui.campos.nombre, ui.campos.barrio].filter(Boolean)
+      );
+      RVC.alertas.mostrarAlerta(ui.alerta, {
+        tipo: 'warning',
+        titulo: 'Este negocio ya está inscrito',
+        mensaje:
+          'Ya existe «' +
+          nuevo.nombre +
+          '» en ' +
+          nuevo.barrio +
+          '. Cambia el nombre o el barrio si es otro local.'
+      });
+      if (ui.campos.nombre) {
+        ui.campos.nombre.focus();
+      }
+      return;
+    }
+
+    const guardado = RVC.storage.guardarNegocioLocal(nuevo);
 
     if (!guardado.ok) {
       RVC.alertas.mostrarAlerta(ui.alerta, {
