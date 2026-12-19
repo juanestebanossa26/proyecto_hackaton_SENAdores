@@ -255,5 +255,91 @@
   Object.assign(API, { mostrarMensaje, renderLista, eliminarNegocio });
 
   // ==== INIT ====
+  const INPUT_IDS = [
+    "negNombre",
+    "negCategoria",
+    "negBarrio",
+    "negPrecio",
+    "negDuracion",
+    "negHorario",
+    "negWhatsapp"
+  ];
+
+  function guardarDesdeFormulario() {
+    const { ok, errores, datos } = validarFormulario();
+    if (!ok) {
+      mostrarMensaje("error", errores.join(" · "));
+      return;
+    }
+
+    const norm = (s) => String(s == null ? "" : s).trim().replace(/\s+/g, " ").toLowerCase();
+    const actuales = leerNegocios();
+    const duplicado = actuales.some(
+      (n) => n && norm(n.nombre) === norm(datos.nombre) && norm(n.barrio) === norm(datos.barrio)
+    );
+    if (duplicado) {
+      mostrarMensaje("error", "Ese negocio ya está inscrito");
+      return;
+    }
+
+    actuales.push(crearNegocio(datos));
+    if (!guardarNegocios(actuales)) {
+      mostrarMensaje("error", "No se pudo guardar en este navegador");
+      return;
+    }
+
+    mostrarMensaje("exito", `¡${datos.nombre} fue inscrito y ya entra en las rutas de IA!`);
+    INPUT_IDS.forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      el.value = "";
+      el.classList.remove("is-invalid");
+    });
+    renderLista();
+    document.dispatchEvent(new CustomEvent("negocios:actualizados"));
+  }
+
+  function iniciar() {
+    if (window.__negociosInit) return;
+    window.__negociosInit = true;
+
+    const btnGuardar = $("btnGuardarNegocio");
+    if (btnGuardar) {
+      btnGuardar.addEventListener("click", (event) => {
+        event.preventDefault();
+        guardarDesdeFormulario();
+      });
+    } else {
+      console.warn("Botón no encontrado en el DOM: #btnGuardarNegocio");
+    }
+
+    const lista = $("listaNegocios");
+    if (lista) {
+      lista.addEventListener("click", (event) => {
+        const btn = event.target && event.target.closest ? event.target.closest(".btn-eliminar-negocio") : null;
+        if (!btn) return;
+        eliminarNegocio(btn.getAttribute("data-id"));
+      });
+    }
+
+    INPUT_IDS.forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      el.addEventListener("input", () => {
+        el.classList.remove("is-invalid");
+      });
+    });
+
+    renderLista();
+  }
+
+  Object.assign(API, { guardarDesdeFormulario, iniciar });
+
   window.NegociosCartago = API;
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", iniciar);
+  } else {
+    iniciar();
+  }
 })();
